@@ -3,15 +3,15 @@ import { FiGlobe, FiPlay } from "react-icons/fi";
 
 function SocialMedia() {
   const socialPlatforms = [
-    { name: "X twitter", link: "#" },
-    { name: "Instagram", link: "#" },
-    { name: "Facebook", link: "#" },
-    { name: "YouTube", link: "#" },
+    { name: "X twitter", link: "#", image: "/twitter-x.png" },
+    { name: "Instagram", link: "#", image: "/instagram.png" },
+    { name: "Facebook", link: "#", image: "/facebook.png" },
+    { name: "YouTube", link: "#", image: "/youtube.png" },
   ];
 
   return (
     <section className="w-full bg-[#06264B] py-10 px-4 sm:px-6 lg:px-10">
-      <div className="max-w-[1400px] mx-auto">
+      <div className="max-w-[1260px] mx-auto">
 
         {/* Section Heading */}
         <div className="flex items-center gap-3 mb-7 text-white">
@@ -36,17 +36,18 @@ function SocialMedia() {
               <h3 className="text-[#06264B] text-base font-medium mb-4">
                 {platform.name}
               </h3>
-
               <a
                 href={platform.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block overflow-hidden"
+                className="block w-full overflow-hidden rounded-md bg-gray-100"
               >
                 <img
-                  src="/social-media.jpg"
+                  src={platform.image}
                   alt={`${platform.name} updates`}
-                  className="w-full h-[184px] object-cover"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-center"
                 />
               </a>
             </div>

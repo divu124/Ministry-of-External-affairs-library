@@ -27,6 +27,7 @@ const Menu = () => {
     title: "",
     lang: "",
     contentType: "",
+    location: "",
     parentId: null,
     webUrl: "",
     icon: "",
@@ -96,6 +97,7 @@ const Menu = () => {
       title: "",
       lang: "",
       contentType: "",
+      location: "",
       parentId: "",
       webUrl: "",
       icon: "",
@@ -123,6 +125,7 @@ const Menu = () => {
       title: item.title || "",
       lang: item.lang,
       contentType: item.contentType,
+      location: item.location,
       parentId: item.parentId === null ? "" : item.parentId,
       webUrl: item.webUrl || "",
       icon: item.icon || "",
@@ -317,7 +320,7 @@ const Menu = () => {
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div>
                       <label className="block mb-2 text-sm font-semibold text-slate-700">Content Type<span className="text-orange-500">*</span></label>
-                      <select value={formData.position} onChange={(e) => setFormData({ ...formData, contentType: e.target.value })} className="w-full px-4 py-2 text-sm border outline-none rounded-xl border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-50">
+                      <select value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="w-full px-4 py-2 text-sm border outline-none rounded-xl border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-50">
                         <option value="">--Select Position--</option>
                         <option value="Header">Header</option>
                         <option value="Footer">Footer</option>

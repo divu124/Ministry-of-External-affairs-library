@@ -156,34 +156,85 @@ const Who = () => {
     };
 
     return (
-        <div className="p-2 bg-gray-100 sm:p-2">
-            {/* HEADER */}
-            <div className="flex flex-col gap-3 px-4 py-2.5 mb-4 bg-orange-500 rounded-md shadow sm:flex-row sm:items-center sm:justify-between">
-                <h2 className="text-xl font-semibold text-white sm:text-2xl">
-                    Who's Who
-                </h2>
+        <div className="who-page min-h-screen bg-[#f3f6fb] p-4 md:p-6">
+            <style>{`
+                .who-panel {
+                    border: 1px solid #e8edf5;
+                    border-radius: 20px;
+                    background: white;
+                    box-shadow: 0 5px 22px rgba(25, 48, 82, .045);
+                    transition: box-shadow .3s ease;
+                }
 
-                <button
-                    onClick={() => {
-                        setShowModal(true);
-                        setEditId(null);
-                        setFormData({
-                            department: "",
-                            name: "",
-                            designation: "",
-                            contactNo: "",
-                            email: "",
-                            pageStatus: "DRAFT",
-                        });
-                    }}
-                    className="w-full px-4 py-2 text-sm font-medium text-orange-500 bg-white rounded-lg sm:w-auto sm:text-lg"
-                >
-                    + Add Member
-                </button>
-            </div>
+                .who-panel:hover {
+                    box-shadow: 0 12px 32px rgba(25, 48, 82, .075);
+                }
 
-            {/* FILTER */}
-            <div className="grid grid-cols-1 gap-3 mb-4 sm:grid-cols-2 xl:grid-cols-4">
+                .who-header {
+                    position: relative;
+                    overflow: hidden;
+                    background: linear-gradient(120deg, #142d4d, #204d7e 65%, #2e6394);
+                }
+
+                .who-header::after {
+                    content: "";
+                    position: absolute;
+                    width: 190px;
+                    height: 190px;
+                    border: 1px solid rgba(255,255,255,.12);
+                    border-radius: 50%;
+                    right: -50px;
+                    top: -105px;
+                    box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025);
+                    pointer-events: none;
+                }
+
+                .who-table tbody tr {
+                    transition: background-color .2s ease;
+                }
+
+                .who-table tbody tr:hover {
+                    background-color: #f5f8fc;
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    .who-panel,
+                    .who-table tbody tr {
+                        transition: none;
+                    }
+                }
+            `}</style>
+
+            <div className="who-panel overflow-hidden">
+                {/* HEADER */}
+                <div className="who-header flex flex-col gap-3 px-5 py-6 md:flex-row md:items-center md:justify-between md:px-6">
+                    <div className="relative z-10">
+                        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
+                            Who's Who
+                        </h2>
+                    </div>
+
+                    <button
+                        onClick={() => {
+                            setShowModal(true);
+                            setEditId(null);
+                            setFormData({
+                                department: "",
+                                name: "",
+                                designation: "",
+                                contactNo: "",
+                                email: "",
+                                pageStatus: "DRAFT",
+                            });
+                        }}
+                        className="relative z-10 w-full rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50 sm:w-auto md:text-sm"
+                    >
+                        + Add Member
+                    </button>
+                </div>
+
+                {/* FILTER */}
+                <div className="grid grid-cols-1 gap-4 border-b border-slate-100 bg-slate-50/60 p-4 sm:grid-cols-2 xl:grid-cols-4 md:p-5">
                 <input
                     type="text"
                     placeholder="Enter name"
@@ -192,7 +243,7 @@ const Who = () => {
                         setSearch(e.target.value);
                         setCurrentPage(1);
                     }}
-                    className="w-full p-3 text-sm bg-white border rounded-lg outline-none sm:text-lg"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
                 />
 
                 <input
@@ -203,7 +254,7 @@ const Who = () => {
                         setDepartmentSearch(e.target.value);
                         setCurrentPage(1);
                     }}
-                    className="w-full p-3 text-sm bg-white border rounded-lg outline-none sm:text-lg"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
                 />
 
                 <input
@@ -214,7 +265,7 @@ const Who = () => {
                         setDesignationSearch(e.target.value);
                         setCurrentPage(1);
                     }}
-                    className="w-full p-3 text-sm bg-white border rounded-lg outline-none sm:text-lg"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
                 />
 
                 <button
@@ -224,7 +275,7 @@ const Who = () => {
                         setDesignationSearch("");
                         setCurrentPage(1);
                     }}
-                    className="w-full text-sm text-white bg-orange-500 rounded-lg sm:text-xl"
+                    className="w-full rounded-xl bg-[#244b7b] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#17365d] sm:text-base"
                 >
                     Reset Filter
                 </button>
@@ -232,36 +283,36 @@ const Who = () => {
 
             {/* TABLE */}
             {/* INDUSTRIES DEPARTMENT */}
-            <div className="mb-8 overflow-hidden bg-white rounded-md shadow">
+            <div className="overflow-hidden bg-white">
                 <div className="overflow-x-auto">
-                    <table className="w-full border-collapse">
-                        <thead className="bg-gray-100">
-                            <tr>
-                                <th className="p-4 text-left border">
+                    <table className="who-table w-full min-w-[900px] border-collapse">
+                        <thead className="bg-[#17365d]">
+                            <tr className="text-xs font-bold tracking-wide text-blue-50">
+                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
                                     NAME
                                 </th>
 
-                                <th className="p-4 text-left border">
+                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
                                     DEPARTMENT
                                 </th>
 
-                                <th className="p-4 text-left border">
+                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
                                     DESIGNATION
                                 </th>
 
-                                <th className="p-4 text-left border">
+                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
                                     MOBILE NUMBER
                                 </th>
 
-                                <th className="p-4 text-left border">
+                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
                                     EMAIL
                                 </th>
 
-                                <th className="p-4 text-center border">
+                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-center">
                                     STATUS
                                 </th>
 
-                                <th className="p-4 text-center border">
+                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-center">
                                     ACTION
                                 </th>
                             </tr>
@@ -272,46 +323,46 @@ const Who = () => {
                                 (item) => (
                                     <tr
                                         key={item.id}
-                                        className="border-b"
+                                        className="border-b border-slate-100"
                                     >
-                                        <td className="p-4 border">
+                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
                                             {item.name}
                                         </td>
 
-                                        <td className="p-4 border">
+                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
                                             {item.department}
                                         </td>
 
-                                        <td className="p-4 border">
+                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
                                             {item.designation}
                                         </td>
 
-                                        <td className="p-4 border">
+                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
                                             {item.contactNo || "-"}
                                         </td>
 
-                                        <td className="p-4 border">
+                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
                                             {item.email || "-"}
                                         </td>
 
-                                        <td className="p-4 text-center border">
+                                        <td className="border-b border-slate-100 px-4 py-3.5 text-center">
                                             <span
-                                                className={`px-3 py-1 text-xs font-medium rounded-md ${item.status === "LIVE"
+                                                className={`rounded-full px-3 py-1 text-xs font-bold ${item.status === "LIVE"
                                                     ? "bg-green-100 text-green-700"
-                                                    : "bg-orange-100 text-orange-700"
+                                                    : "bg-blue-100 text-blue-800"
                                                     }`}
                                             >
                                                 {item.pageStatus}
                                             </span>
                                         </td>
 
-                                        <td className="p-4 border">
+                                        <td className="border-b border-slate-100 px-4 py-3.5">
                                             <div className="flex justify-center gap-2">
                                                 <button
                                                     onClick={() =>
                                                         handleEdit(item)
                                                     }
-                                                    className="px-3 py-1 text-white bg-blue-500 rounded"
+                                                    className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-600 hover:text-white"
                                                 >
                                                     Edit
                                                 </button>
@@ -321,7 +372,7 @@ const Who = () => {
                                                         setDeleteId(item.id);
                                                         setShowDeleteModal(true);
                                                     } }
-                                                    className="px-3 py-1 text-white bg-red-500 rounded"
+                                                    className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-600 hover:text-white"
                                                 >
                                                     Delete
                                                 </button>
@@ -333,11 +384,10 @@ const Who = () => {
                         </tbody>
                     </table>
                 </div>
-            </div>
 
             {/* PAGINATION */}
             {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 p-4 mt-4 bg-white rounded-xl">
+                <div className="flex flex-wrap items-center justify-center gap-2 border-t border-slate-100 p-4">
 
                     <button
                         onClick={() =>
@@ -346,9 +396,9 @@ const Who = () => {
                             )
                         }
                         disabled={currentPage === 1}
-                        className={`px-4 py-2 rounded ${currentPage === 1
-                            ? "bg-gray-300 cursor-not-allowed"
-                            : "bg-orange-500 text-white"
+                        className={`rounded-lg px-4 py-2 text-sm font-medium transition ${currentPage === 1
+                            ? "cursor-not-allowed bg-slate-100 text-slate-400"
+                            : "bg-[#244b7b] text-white hover:bg-[#17365d]"
                             }`}
                     >
                         Prev
@@ -361,9 +411,9 @@ const Who = () => {
                                 onClick={() =>
                                     setCurrentPage(index + 1)
                                 }
-                                className={`px-4 py-2 rounded ${currentPage === index + 1
-                                    ? "bg-orange-500 text-white"
-                                    : "bg-gray-200"
+                                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${currentPage === index + 1
+                                    ? "bg-[#244b7b] text-white"
+                                    : "border border-slate-200 text-slate-600 hover:bg-slate-50"
                                     }`}
                             >
                                 {index + 1}
@@ -382,17 +432,19 @@ const Who = () => {
                         disabled={
                             currentPage === totalPages
                         }
-                        className={`px-4 py-2 rounded ${currentPage === totalPages
-                            ? "bg-gray-300 cursor-not-allowed"
-                            : "bg-orange-500 text-white"
+                        className={`rounded-lg px-4 py-2 text-sm font-medium transition ${currentPage === totalPages
+                            ? "cursor-not-allowed bg-slate-100 text-slate-400"
+                            : "bg-[#244b7b] text-white hover:bg-[#17365d]"
                             }`}
                     >
                         Next
                     </button>
                 </div>
             )}
+            </div>
+            </div>
 
-                        {/* DELETE MODAL */}
+            {/* DELETE MODAL */}
             {showDeleteModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
 
@@ -435,15 +487,18 @@ const Who = () => {
 
             {/* MODAL */}
             {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black bg-opacity-40">
-                    <div className="w-[95%] sm:w-full max-w-2xl p-4 sm:p-4 bg-white rounded-xl shadow-lg max-h-[90vh] overflow-y-auto">
-                        <h3 className="mb-3 text-xl font-semibold sm:text-2xl">
-                            {editId
-                                ? "Edit Member"
-                                : "Add Member"}
-                        </h3>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+                    <div className="who-panel w-[95%] max-w-2xl overflow-hidden sm:w-full">
+                        <div className="who-header px-5 py-5 md:px-6">
+                            <h3 className="relative z-10 text-xl font-bold text-white sm:text-2xl">
+                                {editId
+                                    ? "Edit Member"
+                                    : "Add Member"}
+                            </h3>
+                        </div>
 
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        <div className="max-h-[70vh] overflow-y-auto p-5 md:p-6">
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             {/* DEPARTMENT */}
                             {/* DEPARTMENT */}
                             <div>
@@ -455,9 +510,9 @@ const Who = () => {
                                             department: e.target.value,
                                         })
                                     }
-                                    className={`w-full p-3 border rounded-lg ${errors.department
+                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.department
                                         ? "border-red-500"
-                                        : ""
+                                        : "border-slate-200 focus:border-[#244b7b]"
                                         }`}
                                 >
                                     <option value="">
@@ -496,9 +551,9 @@ const Who = () => {
                                             name: e.target.value,
                                         });
                                     }}
-                                    className={`w-full p-3 border rounded-lg ${errors.name
+                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.name
                                         ? "border-red-500"
-                                        : ""
+                                        : "border-slate-200 focus:border-[#244b7b]"
                                         }`}
                                 />
 
@@ -523,9 +578,9 @@ const Who = () => {
                                             designation: e.target.value,
                                         });
                                     }}
-                                    className={`w-full p-3 border rounded-lg ${errors.designation
+                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.designation
                                         ? "border-red-500"
-                                        : ""
+                                        : "border-slate-200 focus:border-[#244b7b]"
                                         }`}
                                 />
 
@@ -554,9 +609,9 @@ const Who = () => {
                                             contactNo: value,
                                         });
                                     }}
-                                    className={`w-full p-3 border rounded-lg ${errors.contactNo
+                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.contactNo
                                         ? "border-red-500"
-                                        : ""
+                                        : "border-slate-200 focus:border-[#244b7b]"
                                         }`}
                                 />
 
@@ -584,9 +639,9 @@ const Who = () => {
                                             email: value,
                                         });
                                     }}
-                                    className={`w-full p-3 border rounded-lg ${errors.email
+                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.email
                                         ? "border-red-500"
-                                        : ""
+                                        : "border-slate-200 focus:border-[#244b7b]"
                                         }`}
                                 />
 
@@ -608,7 +663,7 @@ const Who = () => {
                                                 e.target.value,
                                         })
                                     }
-                                    className="w-full p-3 border rounded-lg"
+                                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                 >
                                     {pageStatusList.map((status) => (
                                         <option key={status.key} value={status.value}>
@@ -617,22 +672,23 @@ const Who = () => {
                                     ))}
                                 </select>
                             </div>
-                        </div>
+                            </div>
 
-                        {/* BUTTONS */}
-                        <div className="flex flex-col justify-end gap-3 mt-4 sm:flex-row">
+                            {/* BUTTONS */}
+                        </div>
+                        <div className="flex flex-col justify-end gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row md:px-6">
                             <button
                                 onClick={() =>
                                     setShowModal(false)
                                 }
-                                className="w-full px-4 py-2 bg-gray-300 rounded-lg sm:w-auto"
+                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 sm:w-auto"
                             >
                                 Cancel
                             </button>
 
                             <button
                                 onClick={handleSubmit}
-                                className="w-full px-4 py-2 text-white bg-orange-500 rounded-lg sm:w-auto"
+                                className="w-full rounded-xl bg-[#244b7b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#17365d] sm:w-auto"
                             >
                                 Submit
                             </button>

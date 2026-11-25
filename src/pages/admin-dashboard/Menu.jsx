@@ -3,6 +3,20 @@ import adminAPI from "../../api/AdminAPI";
 import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
 import { pageStatusList } from "../../utils/constants";
+import {
+  FiEdit2,
+  FiTrash2,
+  FiPlus,
+  FiX,
+  FiSearch,
+  FiRefreshCw,
+  FiMenu,
+  FiLink,
+  FiLayers,
+  FiCheckCircle,
+  FiArrowUpRight,
+  FiGlobe,
+} from "react-icons/fi";
 
 const Menu = () => {
   const [menus, setMenus] = useState([]);
@@ -255,162 +269,126 @@ const Menu = () => {
   };
 
   const totalMenus = flattenMenuTree(menus).length;
+  const inputClass =
+    "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-700 outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-blue-300 hover:bg-white focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10";
+  const labelClass =
+    "mb-2.5 flex items-center gap-2 text-[13px] font-bold tracking-wide text-slate-700";
 
   return (
-    <div className="w-full overflow-x-hidden bg-gray-100 p-2 sm:p-2">
+    <div className="contact-page min-h-screen bg-[#f3f6fb] p-4 md:p-6">
+      <style>{`
+        @keyframes contactEnter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes contactModalEnter { from { opacity: 0; transform: scale(.96) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .contact-enter { animation: contactEnter .45s ease both; }
+        .contact-panel { border: 1px solid #e8edf5; border-radius: 20px; background: white; box-shadow: 0 5px 22px rgba(25,48,82,.045); transition: box-shadow .3s ease; }
+        .contact-panel:hover { box-shadow: 0 12px 32px rgba(25,48,82,.075); }
+        .contact-header { background: linear-gradient(120deg, #142d4d, #204d7e 65%, #2e6394); position: relative; overflow: hidden; }
+        .contact-header::after { content: ""; position: absolute; width: 190px; height: 190px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; right: -50px; top: -105px; box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025); pointer-events: none; }
+        .contact-btn { transition: all .25s ease; }
+        .contact-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+        .contact-row { transition: background .2s ease; }
+        .contact-row:hover { background: #f5f8fd; }
+        .contact-modal { animation: contactModalEnter .25s ease both; }
+        @media (prefers-reduced-motion: reduce) { .contact-enter, .contact-modal { animation: none; } .contact-btn, .contact-panel, .contact-row { transition: none; } }
+      `}</style>
+
       {showToast && (
-        <div className="fixed top-5 right-5 z-[9999] flex items-center gap-3 px-4 py-3.5 text-sm font-semibold text-white bg-orange-500 rounded-md shadow">
-          <span className="flex items-center justify-center w-6 h-6 rounded-full bg-green-500">✓</span>
+        <div className="fixed top-5 right-5 z-[9999] flex items-center gap-3 px-4 py-3.5 text-sm font-semibold text-white bg-gradient-to-r from-[#17365d] to-[#285888] rounded-xl shadow-lg">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500">✓</span>
           {toastMsg}
         </div>
       )}
 
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-md overflow-hidden bg-white shadow-2xl rounded-2xl">
-            <div className="p-5">
-              <div className="flex items-center justify-center w-14 h-14 mb-3 rounded-2xl bg-red-50 text-red-500 text-2xl">!</div>
-              <h3 className="text-xl font-bold text-slate-900">Delete this menu?</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-500">This action cannot be undone. The selected menu will be removed from the menu management list.</p>
-            </div>
-            <div className="flex justify-end gap-3 px-5 py-3 border-t border-gray-200 bg-gray-50">
-              <button type="button" onClick={() => setShowDeleteModal(false)} className="px-4 py-2.5 text-sm font-semibold border rounded-xl border-gray-300 bg-white text-gray-700 hover:bg-gray-100">Cancel</button>
-              <button type="button" onClick={() => handleDelete(deleteId)} className="px-4 py-2.5 text-sm font-semibold text-white rounded-xl bg-red-500 hover:bg-red-600">Delete Menu</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
+          <div className="contact-modal w-full max-w-md rounded-3xl border border-slate-100 bg-white p-7 shadow-2xl">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-3xl text-red-500"><FiTrash2 /></div>
+            <h3 className="mt-5 text-center text-xl font-bold text-slate-800">Confirm Delete</h3>
+            <p className="mt-2 text-center text-sm leading-6 text-slate-500">Are you sure you want to delete this menu?</p>
+            <div className="mt-7 flex gap-3">
+              <button type="button" onClick={() => setShowDeleteModal(false)} className="contact-btn flex-1 rounded-xl border border-slate-200 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
+              <button type="button" onClick={() => handleDelete(deleteId)} className="contact-btn flex-1 rounded-xl bg-red-500 py-3 text-sm font-bold text-white hover:bg-red-600 hover:shadow-lg">Delete</button>
             </div>
           </div>
         </div>
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden bg-white shadow-xl rounded-xl">
-            <div className="flex items-center justify-between px-4 py-2 bg-orange-500">
-              <div>
-                <div className="flex items-center gap-1 mb-0 text-xs font-semibold tracking-widest uppercase text-orange-100">
-                  Menu Management
-                </div>
-                <h2 className="text-lg font-bold text-white">{editId ? "Edit Menu" : "Create New Menu"}</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm" onClick={closeModal}>
+          <div className="contact-panel contact-modal w-full max-w-3xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="contact-header flex items-center justify-between px-5 py-5 md:px-6">
+              <div className="relative z-10">
+                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-blue-100"><FiLayers size={14} /><span>Menu Details</span></div>
+                <h2 className="text-xl font-bold text-white">{editId ? "Edit Menu" : "Add Menu"}</h2>
+                <p className="mt-1.5 text-xs text-blue-100/80">Fill in the menu information</p>
               </div>
-              <button type="button" onClick={closeModal} className="flex items-center justify-center w-10 h-10 text-xl rounded-xl text-slate-300 bg-white/10 hover:bg-white/20 hover:text-white">×</button>
+              <button type="button" onClick={closeModal} title="Close form" className="contact-btn relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20"><FiX size={18} /></button>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto">
-              <div className="p-5 space-y-7">
-                <section>
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="flex items-center justify-center w-8 h-8 text-sm font-bold text-orange-600 rounded-lg bg-orange-50">01</div>
-                    <div>
-                      <h4 className="font-bold text-slate-800">Basic Information</h4>
-                      <p className="text-xs text-slate-400">Set the menu name and hierarchy.</p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <div>
-                      <label className="block mb-2 text-sm font-semibold text-slate-700">Menu Name <span className="text-orange-500">*</span></label>
-                      <input type="text" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} placeholder="e.g. Applications" className="w-full px-4 py-2 text-sm transition bg-white border outline-none rounded-xl border-slate-200 text-slate-800 placeholder:text-slate-300 focus:border-orange-400 focus:ring-4 focus:ring-orange-50" />
-                    </div>
-                    <div>
-                      <label className="block mb-2 text-sm font-semibold text-slate-700">Parent Menu</label>
-                      <select value={formData.parentId} onChange={(e) => setFormData({ ...formData, parentId: e.target.value })} className="w-full px-4 py-2 text-sm bg-white border outline-none rounded-xl border-slate-200 text-slate-700 focus:border-orange-400 focus:ring-4 focus:ring-orange-50">
-                        <option value={null}>Top Level Menu — No Parent</option>
-                        {parentMenus.filter((menu) => menu.id !== editId).map((menu) => <option key={menu.id} value={menu.id}>{menu.title}</option>)}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <div>
-                      <label className="block mb-2 text-sm font-semibold text-slate-700">Content Type<span className="text-orange-500">*</span></label>
-                      <select value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="w-full px-4 py-2 text-sm border outline-none rounded-xl border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-50">
-                        <option value="">--Select Position--</option>
-                        <option value="Header">Header</option>
-                        <option value="Footer">Footer</option>
-                      </select>                    </div>
-                    <div>
-                      <label className="block mb-2 text-sm font-semibold text-slate-700">Language</label>
-                      <select value={formData.lang} onChange={(e) => setFormData({ ...formData, lang: e.target.value })} className="w-full px-4 py-2 text-sm border outline-none rounded-xl border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-50">
-                        <option value="">--Select language--</option>
-                        <option value="hi">Hindi</option>
-                        <option value="en">English</option>
-                      </select>
-                    </div>
-                  </div>
-                </section>
-
-                <section className="pt-4 border-t border-slate-100">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="flex items-center justify-center w-8 h-8 text-sm font-bold text-orange-600 rounded-lg bg-orange-50">02</div>
-                    <div>
-                      <h4 className="font-bold text-slate-800">Destination</h4>
-                      <p className="text-xs text-slate-400">Add an internal URL or upload a document.</p>
-                    </div>
-                  </div>
-                  <label className="block mb-2 text-sm font-semibold text-slate-700">URL / Document Path <span className="text-orange-500">*</span></label>
-                  <div className="flex flex-col gap-3 md:flex-row">
-                    <input type="text" value={formData.webUrl} onChange={(e) => setFormData({ ...formData, webUrl: e.target.value })} placeholder="https://example.com/page" className="flex-1 px-4 py-2 text-sm border outline-none rounded-xl border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-50" />
-                    <label className={`flex items-center justify-center px-4 py-2 text-sm font-semibold rounded-xl cursor-pointer whitespace-nowrap ${isUploading ? "bg-slate-200 text-slate-500" : "bg-orange-50 text-orange-700 hover:bg-orange-100"}`}>
+            <div className="max-h-[75vh] space-y-5 overflow-y-auto p-5 md:p-6">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div>
+                  <label className={labelClass}><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FiMenu size={15} /></span>MENU NAME <span className="text-red-500">*</span></label>
+                  <input type="text" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} placeholder="e.g. Applications" className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass}><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FiLayers size={15} /></span>PARENT MENU</label>
+                  <select value={formData.parentId} onChange={(e) => setFormData({ ...formData, parentId: e.target.value })} className={`${inputClass} cursor-pointer`}>
+                    <option value={null}>Top Level Menu — No Parent</option>
+                    {parentMenus.filter((menu) => menu.id !== editId).map((menu) => <option key={menu.id} value={menu.id}>{menu.title}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelClass}><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FiLayers size={15} /></span>POSITION <span className="text-red-500">*</span></label>
+                  <select value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className={`${inputClass} cursor-pointer`}>
+                    <option value="">--Select Position--</option>
+                    <option value="Header">Header</option>
+                    <option value="Footer">Footer</option>
+                  </select>
+                </div>
+                <div>
+                  <label className={labelClass}><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FiGlobe size={15} /></span>LANGUAGE</label>
+                  <select value={formData.lang} onChange={(e) => setFormData({ ...formData, lang: e.target.value })} className={`${inputClass} cursor-pointer`}>
+                    <option value="">--Select language--</option>
+                    <option value="hi">Hindi</option>
+                    <option value="en">English</option>
+                  </select>
+                </div>
+                <div className="md:col-span-2">
+                  <label className={labelClass}><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FiLink size={15} /></span>URL / DOCUMENT PATH <span className="text-red-500">*</span></label>
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <input type="text" value={formData.webUrl} onChange={(e) => setFormData({ ...formData, webUrl: e.target.value })} placeholder="https://example.com/page" className={`${inputClass} flex-1`} />
+                    <label className={`flex items-center justify-center rounded-xl px-4 py-3 text-sm font-bold ${isUploading ? "bg-slate-200 text-slate-500" : "cursor-pointer bg-blue-50 text-blue-700 hover:bg-blue-100"}`}>
                       {isUploading ? "Uploading..." : "Upload File"}
                       <input type="file" onChange={handleFileChange} className="hidden" accept=".pdf,.doc,.docx,.xlsx,.png,.jpg" disabled={isUploading} />
                     </label>
                   </div>
                   {selectedFile && <p className="mt-2 text-xs text-slate-500">Selected: <span className="font-semibold text-slate-700">{selectedFile.name}</span></p>}
-                </section>
-
-                <section className="pt-4 border-t border-slate-100">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="flex items-center justify-center w-8 h-8 text-sm font-bold text-orange-600 rounded-lg bg-orange-50">03</div>
-                    <div>
-                      <h4 className="font-bold text-slate-800">Display Settings</h4>
-                      <p className="text-xs text-slate-400">Control ordering, icon and visibility.</p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <div>
-                      <label className="block mb-2 text-sm font-semibold text-slate-700">Icon <span className="font-normal text-slate-400">(Optional)</span></label>
-                      <input type="text" value={formData.icon} onChange={(e) => setFormData({ ...formData, icon: e.target.value })} placeholder="☰ or icon class" className="w-full px-4 py-2 text-sm border outline-none rounded-xl border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-50" />
-                    </div>
-                    <div>
-                      <label className="block mb-2 text-sm font-semibold text-slate-700">Display Order <span className="text-orange-500">*</span></label>
-                      <input type="number" value={formData.displayOrder} onChange={(e) => setFormData({ ...formData, displayOrder: e.target.value })} placeholder="1" className="w-full px-4 py-2 text-sm border outline-none rounded-xl border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-50" />
-                    </div>
-                    <div>
-                      <label className="block mb-2 text-sm font-semibold text-slate-700">Status</label>
-                      <select value={formData.pageStatus} onChange={(e) => setFormData({ ...formData, pageStatus: e.target.value })} className="w-full px-4 py-2 text-sm border outline-none rounded-xl border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-50">
-                        {pageStatusList.map((status) => (
-                          <option key={status.key} value={status.value}>
-                            {status.value}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  <label className="flex items-center gap-3 mt-3 p-4 border rounded-xl border-gray-200 bg-gray-50 cursor-pointer">
-                    <input type="checkbox" checked={formData.externalLink} onChange={(e) => setFormData({ ...formData, externalLink: e.target.checked })} className="w-4 h-4 accent-orange-500" />
-                    <span>
-                      <span className="block text-sm font-semibold text-slate-700">External Link</span>
-                      <span className="block mt-0.5 text-xs text-slate-400">Open this menu destination as an external resource.</span>
-                    </span>
-                  </label>
-                </section>
+                </div>
+                <div>
+                  <label className={labelClass}><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FiMenu size={15} /></span>ICON <span className="font-normal text-slate-400">(Optional)</span></label>
+                  <input type="text" value={formData.icon} onChange={(e) => setFormData({ ...formData, icon: e.target.value })} placeholder="☰ or icon class" className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass}><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FiCheckCircle size={15} /></span>DISPLAY ORDER <span className="text-red-500">*</span></label>
+                  <input type="number" value={formData.displayOrder} onChange={(e) => setFormData({ ...formData, displayOrder: e.target.value })} placeholder="1" className={inputClass} />
+                </div>
+                <div className="md:col-span-2">
+                  <label className={labelClass}><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><FiCheckCircle size={15} /></span>STATUS</label>
+                  <select value={formData.pageStatus} onChange={(e) => setFormData({ ...formData, pageStatus: e.target.value })} className={`${inputClass} cursor-pointer`}>
+                    {pageStatusList.map((status) => <option key={status.key} value={status.value}>{status.value}</option>)}
+                  </select>
+                </div>
+                <label className="md:col-span-2 flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                  <input type="checkbox" checked={formData.externalLink} onChange={(e) => setFormData({ ...formData, externalLink: e.target.checked })} className="h-4 w-4 accent-[#17365d]" />
+                  <span><span className="block text-sm font-bold text-slate-700">External Link</span><span className="mt-0.5 block text-xs text-slate-400">Open this menu destination as an external resource.</span></span>
+                </label>
               </div>
-            </div>
 
-            <div className="flex justify-end gap-3 px-5 py-3 border-t border-gray-200 bg-gray-50">
-              <div class="flex-shrink-0 flex justify-end gap-3 px-5 py-2.5 bg-gray-50">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2.5 text-sm font-semibold rounded-xl border border-gray-300 bg-white text-gray-700 hover:bg-gray-100"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSubmit(formData)}
-                  disabled={isUploading}
-                  className="px-4 py-2.5 text-sm font-semibold text-white rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {editId ? "Update Menu" : "Create Menu"}
+              <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row">
+                <button type="button" onClick={closeModal} className="contact-btn flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-600 hover:border-slate-300 hover:bg-slate-50">Cancel</button>
+                <button type="button" onClick={() => handleSubmit(formData)} disabled={isUploading} className="contact-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#17365d] to-[#285888] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/15 disabled:opacity-50 disabled:cursor-not-allowed">
+                  <FiCheckCircle size={17} /> {editId ? "Update Menu" : "Publish Menu"} <FiArrowUpRight size={16} />
                 </button>
               </div>
             </div>
@@ -418,143 +396,70 @@ const Menu = () => {
         </div>
       )}
 
-      <div className="w-full max-w-none overflow-hidden bg-white border shadow-sm rounded-none md:rounded-xl border-slate-200">
-        <div className="w-full max-w-none overflow-hidden bg-orange-500 ">
-          <div className="px-4 py-2.5 border-b border-slate-100 sm:px-4 sm:py-3 lg:px-4">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div>
-                {/* <div className="flex items-center gap-2 mb-2 text-xs font-bold tracking-widest uppercase text-orange-500">
-                Administration <span className="text-slate-300"></span> Navigation
-              </div> */}
-                <h2 className="text-xl font-bold text-white sm:text-2xl">Menu Management</h2>
-                <p className="mt-1 text-sm text-orange-50">Organize your website navigation and menu hierarchy.</p>
+      <div className="contact-panel contact-enter overflow-hidden">
+        <div className="contact-header flex items-center justify-between gap-3 px-5 py-6 md:px-6">
+          <div className="relative z-10">
+            <div className="mb-2 flex items-center gap-2 text-xs font-medium text-blue-100"><FiLayers size={14} /><span>Menu Management</span></div>
+            <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">Menu List</h2>
+            <p className="mt-1.5 text-xs text-blue-100/80">Manage your website navigation and menu hierarchy</p>
+          </div>
+          <button type="button" onClick={openAddModal} className="contact-btn relative z-10 flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg md:text-sm"><FiPlus size={17} />Add Menu</button>
+        </div>
+
+        <div className="p-4 md:p-5">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div><h3 className="text-base font-bold text-slate-800">All Menus</h3><p className="mt-1 text-xs text-slate-400">View and manage available menu items</p></div>
+            <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2"><span className="h-2 w-2 rounded-full bg-blue-600" /><span className="text-xs font-bold text-blue-800">{totalElements} Menus</span></div>
+          </div>
+
+          <div className="mb-5 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="flex-1">
+                <label className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide text-slate-600"><FiSearch className="text-blue-700" />SEARCH MENU</label>
+                <input type="text" placeholder="Search menu name, URL or status..." value={search} onChange={(e) => setSearch(e.target.value)} className={inputClass} />
               </div>
-              <button type="button" onClick={openAddModal} className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-orange bg-white rounded-md  hover:bg-orange-100">
-                <span className="text-lg leading-none">+</span> Add Menu
-              </button>
+              <button type="button" onClick={() => setSearch("")} className="contact-btn flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#17365d] to-[#285888] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-900/10"><FiRefreshCw size={15} />Reset Filter</button>
             </div>
           </div>
 
-        </div>
+          <div className="overflow-hidden rounded-2xl border border-slate-200">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[1050px] text-sm">
+                <thead className="bg-gradient-to-r from-[#17365d] to-[#285888]">
+                  <tr>{["S.No", "Menu", "Parent", "URL", "Position", "Status", "Action"].map((heading, index) => (
+                    <th key={heading} className={`border-r border-white/10 px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-white last:border-r-0 ${index === 5 || index === 6 ? "text-center" : "text-left"}`}>{heading}</th>
+                  ))}</tr>
+                </thead>
+                <tbody className="bg-white">
+                  {menus.length > 0 ? menus.map((item, index) => (
+                    <tr key={item.id} className="contact-row border-b border-slate-100 last:border-b-0">
+                      <td className="border-r border-slate-100 px-4 py-4 text-xs font-semibold text-slate-500">{indexOfFirstItem + index + 1}</td>
+                      <td className="w-[180px] border-r border-slate-100 px-4 py-4"><div className="flex items-center gap-2.5"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><FiMenu size={16} /></div><span className="font-bold text-slate-700">{item.title || "-"}</span></div></td>
+                      <td className="border-r border-slate-100 px-4 py-4 text-xs text-slate-500">{item.menuType == "1" ? "Root" : "Child"}</td>
+                      <td className="w-[260px] border-r border-slate-100 px-4 py-4 text-xs text-slate-600"><div className="flex max-w-[240px] items-center gap-2"><FiLink className="shrink-0 text-blue-600" /><span className="truncate">{item.web || "-"}</span></div></td>
+                      <td className="border-r border-slate-100 px-4 py-4 text-center text-xs font-medium text-slate-600">{item.contentType || "-"}</td>
+                      <td className="border-r border-slate-100 px-4 py-4 text-center"><span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold ${item.pageStatus === "PUBLISH" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}><span className={`h-1.5 w-1.5 rounded-full ${item.pageStatus === "PUBLISH" ? "bg-emerald-500" : "bg-amber-500"}`} />{item.pageStatus}</span></td>
+                      <td className="px-4 py-4"><div className="flex items-center justify-center gap-2"><button type="button" onClick={() => handleEdit(item)} title="Edit Menu" className="contact-btn flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-500 hover:text-white"><FiEdit2 size={15} /></button><button type="button" onClick={() => { setDeleteId(item.id); setShowDeleteModal(true); }} title="Delete Menu" className="contact-btn flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white"><FiTrash2 size={15} /></button></div></td>
+                    </tr>
+                  )) : (
+                    <tr><td colSpan="7" className="py-16 text-center"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><FiMenu size={25} /></div><h3 className="mt-3 font-bold text-slate-700">No Menus Found</h3><p className="mt-1 text-xs text-slate-400">No menu information available.</p></td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-        <div className="px-4 py-2 sm:px-4 md:px-4 bg-gray-100">
-          <div className="relative max-w-full">
-            <span className="absolute -translate-y-1/2 left-4 top-1/2 text-slate-400">⌕</span>
-            <input type="text" placeholder="Search by menu name, URL or status..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full py-3.5 pl-11 pr-10 text-sm bg-white border outline-none rounded-xl border-slate-200 text-slate-700 placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-50" />
-            {search && <button type="button" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">×</button>}
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full table-fixed text-xs sm:text-sm">
-            <colgroup>
-              <col className="w-[46%] lg:w-[6%]" />
-              <col className="w-[46%] lg:w-[28%]" />
-              <col className="w-[12%] lg:w-[8%]" />
-              <col className="w-[20%] lg:w-[26%]" />
-              <col className="w-[10%] lg:w-[8%]" />
-              <col className="w-[12%] lg:w-[10%]" />
-              <col className="w-[14%] lg:w-[14%]" />
-            </colgroup>
-            <thead>
-              <tr className="text-xs tracking-wide uppercase border-y border-orange-500 bg-orange-500 text-white">
-                <th className="ps-4 py-2.5 text-left">S.NO</th>
-                <th className="px-4 py-2.5 font-bold text-left">Menu</th>
-                <th className="hidden px-3 py-2.5 font-bold text-left lg:table-cell">Parent</th>
-                <th className="hidden px-3 py-2.5 font-bold text-left lg:table-cell">URL</th>
-                <th className="px-3 py-2.5 font-bold text-center">Position</th>
-                <th className="px-4 py-2.5 font-bold text-left">Status</th>
-                <th className="px-4 py-2.5 font-bold text-left">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {menus.length > 0 ? renderMenuRows(menus) : (
-                <tr>
-                  <td colSpan="6" className="px-4 py-8 text-center">
-                    <div className="flex items-center justify-center w-14 h-14 mx-auto mb-3 rounded-2xl bg-slate-100 text-slate-400">☰</div>
-                    <div className="font-semibold text-slate-700">No menus available</div>
-                    <div className="mt-1 text-sm text-slate-400">Create your first menu to start building the navigation.</div>
-                  </td>
-                </tr>
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-4 py-4 md:flex-row">
+              <p className="text-xs text-slate-500">Showing <span className="mx-1 font-bold text-slate-700">{totalElements === 0 ? 0 : indexOfFirstItem + 1}</span> to <span className="mx-1 font-bold text-slate-700">{Math.min(indexOfLastItem, totalElements)}</span> of <span className="mx-1 font-bold text-slate-700">{totalElements}</span> entries</p>
+              {totalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button type="button" disabled={currentPage === 1} onClick={() => setCurrentPage(currentPage - 1)} className="contact-btn rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40 hover:bg-slate-100">Prev</button>
+                  {[...Array(totalPages)].map((_, i) => <button type="button" key={i} onClick={() => setCurrentPage(i + 1)} className={`contact-btn rounded-xl px-4 py-2.5 text-xs font-bold ${currentPage === i + 1 ? "bg-gradient-to-r from-[#17365d] to-[#285888] text-white shadow-md shadow-blue-900/10" : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50"}`}>{i + 1}</button>)}
+                  <button type="button" disabled={currentPage === totalPages} onClick={() => setCurrentPage(currentPage + 1)} className="contact-btn rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40 hover:bg-slate-100">Next</button>
+                </div>
               )}
-            </tbody>
-          </table>
-          {/* SHOWING */}
-          <div className="flex items-center justify-between px-4 py-2.5 border-t">
-
-            <p className="text-sm text-gray-600">
-              Showing{" "}
-              <span className="font-semibold">
-                {indexOfFirstItem + 1}
-              </span>{" "}
-              to{" "}
-              <span className="font-semibold">
-                {Math.min(
-                  indexOfLastItem,
-                  totalElements
-                )}
-              </span>{" "}
-              of{" "}
-              <span className="font-semibold">
-                {totalElements}
-              </span>{" "}
-              entries
-            </p>
-
-            {/* PAGINATION */}
-            {totalPages > 1 && (
-              <div className="flex items-center gap-2">
-                <button
-                  disabled={currentPage === 1}
-                  onClick={() =>
-                    setCurrentPage(
-                      currentPage - 1
-                    )
-                  }
-                  className="px-4 py-2 border rounded-lg disabled:opacity-50"
-                >
-                  Prev
-                </button>
-
-                {[...Array(totalPages)].map(
-                  (_, i) => (
-                    <button
-                      key={i}
-                      onClick={() =>
-                        setCurrentPage(i + 1)
-                      }
-                      className={`px-4 py-2 rounded-lg ${currentPage === i + 1
-                        ? "bg-orange-500 text-white"
-                        : "border"
-                        }`}
-                    >
-                      {i + 1}
-                    </button>
-                  )
-                )}
-
-                <button
-                  disabled={
-                    currentPage === totalPages
-                  }
-                  onClick={() =>
-                    setCurrentPage(
-                      currentPage + 1
-                    )
-                  }
-                  className="px-4 py-2 border rounded-lg disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-            )}
+            </div>
           </div>
         </div>
-
-        {/* <div className="flex flex-col gap-2 px-4 py-2.5 text-xs border-t border-slate-100 md:flex-row md:items-center md:justify-between md:px-5 text-slate-400">
-          <span>Showing {totalMenus} menu{totalMenus !== 1 ? "s" : ""}</span>
-          <span className="hidden sm:inline">Use arrows to expand or collapse child menus.</span>
-        </div> */}
       </div>
     </div>
   );

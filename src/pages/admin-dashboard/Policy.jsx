@@ -165,7 +165,54 @@ const Policy = () => {
         }
     };
     return (
-        <div className="p-2 bg-[#f5f5f5]">
+        <div className="policy-page min-h-screen bg-[#f3f6fb] p-4 md:p-6">
+            <style>{`
+                .policy-panel {
+                    border: 1px solid #e8edf5;
+                    border-radius: 20px;
+                    background: white;
+                    box-shadow: 0 5px 22px rgba(25, 48, 82, .045);
+                    transition: box-shadow .3s ease;
+                }
+
+                .policy-panel:hover {
+                    box-shadow: 0 12px 32px rgba(25, 48, 82, .075);
+                }
+
+                .policy-header {
+                    position: relative;
+                    overflow: hidden;
+                    background: linear-gradient(120deg, #142d4d, #204d7e 65%, #2e6394);
+                }
+
+                .policy-header::after {
+                    content: "";
+                    position: absolute;
+                    width: 190px;
+                    height: 190px;
+                    border: 1px solid rgba(255,255,255,.12);
+                    border-radius: 50%;
+                    right: -50px;
+                    top: -105px;
+                    box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025);
+                    pointer-events: none;
+                }
+
+                .policy-table tbody tr {
+                    transition: background-color .2s ease;
+                }
+
+                .policy-table tbody tr:hover {
+                    background-color: #f5f8fc;
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    .policy-panel,
+                    .policy-table tbody tr {
+                        transition: none;
+                    }
+                }
+            `}</style>
 
             {/* DELETE MODAL */}
             {showDeleteModal && (
@@ -215,7 +262,7 @@ const Policy = () => {
                     <div className="relative w-full max-w-3xl bg-white shadow-2xl rounded-3xl animate-fadeIn">
 
                         {/* HEADER */}
-                        <div className="flex items-center justify-between px-5 py-3 border-b bg-gradient-to-r from-orange-500 to-orange-600 rounded-t-3xl">
+                        <div className="flex items-center justify-between px-5 py-3 border-b bg-gradient-to-r from-[#142d4d] to-[#2e6394] rounded-t-3xl">
 
                             <div>
                                 <h3 className="text-2xl font-bold text-white">
@@ -224,7 +271,7 @@ const Policy = () => {
                                         : "Add Policy"}
                                 </h3>
 
-                                <p className="mt-1 text-sm text-orange-100">
+                                <p className="mt-1 text-sm text-blue-100">
                                     Fill all required details
                                 </p>
                             </div>
@@ -264,7 +311,7 @@ const Policy = () => {
                                             })
                                         }
                                         placeholder="Enter tender title"
-                                        className="w-full px-4 py-2 transition border border-gray-300 outline-none rounded-2xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                                        className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     />
                                 </div>
 
@@ -282,7 +329,7 @@ const Policy = () => {
                                                 isNew: e.target.value,
                                             })
                                         }
-                                        className="w-full px-4 py-2 transition border border-gray-300 outline-none rounded-2xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                                        className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     >
                                         <option value="">
                                             --Select--
@@ -313,7 +360,7 @@ const Policy = () => {
                                                 pageStatus: e.target.value,
                                             })
                                         }
-                                        className="w-full px-4 py-2 transition border border-gray-300 outline-none rounded-2xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                                        className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     >
                                         {pageStatusList.map((status) => (
                                             <option key={status.key} value={status.value}>
@@ -339,7 +386,7 @@ const Policy = () => {
                                                     e.target.value,
                                             })
                                         }
-                                        className="w-full px-4 py-2 transition border border-gray-300 outline-none rounded-2xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                                        className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     />
                                 </div>
 
@@ -359,7 +406,7 @@ const Policy = () => {
                                                     e.target.value,
                                             })
                                         }
-                                        className="w-full px-4 py-2 transition border border-gray-300 outline-none rounded-2xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                                        className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     />
                                 </div>
 
@@ -382,7 +429,7 @@ const Policy = () => {
                                             })
                                         }
                                         placeholder="Write description..."
-                                        className="w-full px-4 py-2 transition border border-gray-300 outline-none resize-none rounded-2xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                                        className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none resize-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     />
                                 </div>
 
@@ -424,7 +471,7 @@ const Policy = () => {
 
                             <button
                                 onClick={handleSubmit}
-                                className="px-4 py-2 font-semibold text-white transition bg-orange-500 rounded-2xl hover:bg-orange-600"
+                                className="px-4 py-2 font-semibold text-white transition bg-[#244b7b] rounded-2xl hover:bg-[#17365d]"
                             >
                                 {editId
                                     ? "Update Tender"
@@ -459,7 +506,7 @@ const Policy = () => {
                                     })
                                 }
                                 placeholder="Enter title"
-                                className="w-full px-4 py-2 transition border border-gray-300 outline-none rounded-2xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
+                                className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                             />
                         </div>
 
@@ -529,7 +576,7 @@ const Policy = () => {
 
                             <button
                                 onClick={submitCorrigendum}
-                                className="px-4 py-2 text-white bg-orange-500 rounded-lg"
+                                className="px-4 py-2 text-white bg-[#244b7b] rounded-lg"
                             >
                                 Submit Corrigendum
                             </button>
@@ -539,12 +586,14 @@ const Policy = () => {
             )}
 
             {/* MAIN CARD */}
-            <div className="overflow-hidden bg-white rounded-md shadow-sm">
+            <div className="policy-panel overflow-hidden">
                 {/* HEADER */}
-                <div className="flex items-center justify-between px-4 py-3 bg-orange-500">
-                    <h2 className="text-3xl font-bold text-white">
-                        Policy Management
-                    </h2>
+                <div className="policy-header flex items-center justify-between gap-3 px-5 py-6 md:px-6">
+                    <div className="relative z-10">
+                        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
+                            Policy Management
+                        </h2>
+                    </div>
 
                     <button
                         onClick={() => {
@@ -562,7 +611,7 @@ const Policy = () => {
 
                             setShowModal(true);
                         }}
-                        className="px-4 py-2 text-sm font-semibold text-orange-500 transition bg-white rounded-md hover:bg-orange-50"
+                        className="relative z-10 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50 md:text-sm"
                     >
                         + Add Policy
                     </button>
@@ -570,11 +619,11 @@ const Policy = () => {
 
                 {/* SEARCH */}
                 {/* FILTERS */}
-                <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-4">
+                <div className="grid grid-cols-1 gap-4 border-b border-slate-100 bg-slate-50/60 p-4 md:grid-cols-4 md:p-5">
 
                     {/* TITLE */}
                     <div>
-                        <label className="block mb-2 text-sm font-semibold text-gray-700">
+                        <label className="block mb-2 text-[13px] font-bold tracking-wide text-slate-700">
                             Title
                         </label>
 
@@ -583,13 +632,13 @@ const Policy = () => {
                             placeholder="Search title..."
                             value={filters.title}
                             onChange={(e) => setFilters({ ...filters, title: e.target.value })}
-                            className="w-full px-4 py-2 transition border border-gray-300 outline-none rounded-xl focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
                         />
                     </div>
 
                     {/* PUBLISHED DATE */}
                     <div>
-                        <label className="block mb-2 text-sm font-semibold text-gray-700">
+                        <label className="block mb-2 text-[13px] font-bold tracking-wide text-slate-700">
                             Published Date
                         </label>
 
@@ -597,13 +646,13 @@ const Policy = () => {
                             type="date"
                             value={filters.publishDate}
                             onChange={(e) => setFilters({ ...filters, title: e.target.value })}
-                            className="w-full px-4 py-2 transition border border-gray-300 outline-none rounded-xl focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
                         />
                     </div>
 
                     {/* ARCHIVE DATE */}
                     <div>
-                        <label className="block mb-2 text-sm font-semibold text-gray-700">
+                        <label className="block mb-2 text-[13px] font-bold tracking-wide text-slate-700">
                             Archive Date
                         </label>
 
@@ -611,7 +660,7 @@ const Policy = () => {
                             type="date"
                             value={filters.archiveDate}
                             onChange={(e) => setFilters({ ...filters, archiveDate: e.target.value })}
-                            className="w-full px-4 py-2 transition border border-gray-300 outline-none rounded-xl focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
                         />
                     </div>
 
@@ -625,7 +674,7 @@ const Policy = () => {
                                     archiveDate: null
                                 })
                             }}
-                            className="w-full px-4 py-2 font-semibold text-white transition bg-orange-500 rounded-xl hover:bg-orange-600"
+                            className="w-full rounded-xl bg-[#244b7b] px-4 py-2.5 font-semibold text-white transition hover:bg-[#17365d]"
                         >
                             Reset Filter
                         </button>
@@ -634,9 +683,9 @@ const Policy = () => {
 
                 {/* TABLE */}
                 <div className="overflow-x-auto">
-                    <table className="w-full">
-                        <thead className="bg-orange-500">
-                            <tr className="text-white">
+                    <table className="policy-table w-full min-w-[900px]">
+                        <thead className="bg-[#17365d]">
+                            <tr className="text-xs font-bold tracking-wide text-blue-50">
                                 <th className="px-4 py-2.5 text-left">
                                     S.NO
                                 </th>
@@ -676,7 +725,7 @@ const Policy = () => {
                                 (item, index) => (
                                     <tr
                                         key={item.id}
-                                        className="border-b"
+                                        className="border-b border-slate-100"
                                     >
                                         <td className="px-4 py-2.5">
                                             {indexOfFirstItem + index + 1}
@@ -715,7 +764,7 @@ const Policy = () => {
                                                 className={`cursor-pointer px-3 py-1 text-xs rounded-md font-medium ${item.pageStatus === "PUBLISH"
                                                     ? "bg-green-100 text-green-700"
                                                     : item.pageStatus === "DRAFT"
-                                                        ? "bg-orange-100 text-orange-700"
+                                                        ? "bg-blue-100 text-blue-800"
                                                         : "bg-red-100 text-red-700"
                                                     }`}
                                             >
@@ -734,7 +783,7 @@ const Policy = () => {
                                                 </button>
                                                 <button
                                                     onClick={() => handleCorrigendum(item)}
-                                                    className="px-3 py-1 text-sm text-white bg-orange-500 rounded-lg"
+                                                    className="px-3 py-1 text-sm text-white bg-[#244b7b] rounded-lg"
                                                 >
                                                     Corrigendum
                                                 </button>
@@ -800,8 +849,8 @@ const Policy = () => {
                                                 setCurrentPage(i + 1)
                                             }
                                             className={`px-4 py-2 rounded-lg ${currentPage === i + 1
-                                                ? "bg-orange-500 text-white"
-                                                : "border"
+                                                ? "bg-[#244b7b] text-white"
+                                                : "border border-slate-200 text-slate-600 hover:bg-slate-50"
                                                 }`}
                                         >
                                             {i + 1}

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
 import { pageStatusList } from "../../utils/constants";
+import { useFormik } from "formik";
 
 const Policy = () => {
     const [deleteId, setDeleteId] = useState(null);
@@ -28,6 +29,40 @@ const Policy = () => {
         file: null,
     });
     const contentType = "POLICY";
+    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, setErrors, setFieldValue } = useFormik({
+        initialValues: selectedContent,
+        validationSchema: null,
+        enableReinitialize: true,
+        onSubmit: async (value, action) => {
+            const formData = new FormData();
+            formData.append("file", value.file);
+            delete value.file;
+            let payload = {
+                ...value,
+                contentType: contentType,
+            };
+            formData.append(
+                "request",
+                new Blob([JSON.stringify(payload)], {
+                    type: "application/json",
+                })
+            );
+
+            await RESTClient.postFormData("/cms/admin/content/policy", formData)
+                .then((response) => {
+                    toast.success(response.data);
+                    setShowModal(false);
+                    fetchTenders();
+                    action.resetForm();
+                })
+                .catch((error) => {
+                    if (error.response.status === 400) {
+                        setErrors(error.response.data);
+                    }
+                    console.error("ERROR: ", error);
+                });
+        }
+    })
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(5);
     const [totalPages, setTotalPages] = useState(0);
@@ -82,36 +117,10 @@ const Policy = () => {
 
     };
 
-    // ================= SUBMIT =================
-    const handleSubmit = async () => {
-        const formData = new FormData();
-        let payload = { ...selectedContent, contentType: contentType }
-        formData.append("file", selectedContent.file);
-        delete payload.file;
-        formData.append("request", new Blob([JSON.stringify(payload)], { type: "application/json" }));
-        await RESTClient.postFormData("/cms/admin/content", formData)
-            .then(response => {
-                toast.success(response.data);
-                setShowModal(prev => !prev);
-                fetchTenders();
-            })
-            .catch(error => console.error("ERROR: ", error));
-    };
-
     // ================= EDIT =================
     const handleEdit = (item) => {
         setEditId(item.id);
-        setSelectedContent({
-            id: item.id,
-            title: item.title || "",
-            description: item.description || "",
-            isNew: Number(item.isNew) == 0 ? "0" : "1" || "",
-            contentType: item.contentType,
-            pageStatus: item.pageStatus || "",
-            startDate: item.startDate || "",
-            endDate: item.endDate || item.endDate || "",
-            file: null,
-        });
+        setSelectedContent(item);
 
         setShowModal(true);
     };
@@ -300,19 +309,13 @@ const Policy = () => {
 
                                     <input
                                         type="text"
-                                        value={selectedContent.title}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                title: e.target.value.replace(
-                                                    /[^a-zA-Z0-9\s()]/g,
-                                                    ""
-                                                ),
-                                            })
-                                        }
+                                        name="title"
+                                        value={values.title}
+                                        onChange={handleChange}
                                         placeholder="Enter tender title"
                                         className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     />
+                                    {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
                                 </div>
 
                                 {/* CATEGORY */}
@@ -322,13 +325,9 @@ const Policy = () => {
                                     </label>
 
                                     <select
-                                        value={selectedContent.isNew}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                isNew: e.target.value,
-                                            })
-                                        }
+                                        name="isNew"
+                                        value={values.isNew}
+                                        onChange={handleChange}
                                         className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     >
                                         <option value="">
@@ -343,6 +342,7 @@ const Policy = () => {
                                             No
                                         </option>
                                     </select>
+                                    {errors.isNew && <span className="text-sm text-red-400">{errors.isNew}</span>}
 
                                 </div>
 
@@ -353,13 +353,9 @@ const Policy = () => {
                                     </label>
 
                                     <select
-                                        value={selectedContent.pageStatus}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                pageStatus: e.target.value,
-                                            })
-                                        }
+                                        name="pageStatus"
+                                        value={values.pageStatus}
+                                        onChange={handleChange}
                                         className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     >
                                         {pageStatusList.map((status) => (
@@ -368,6 +364,7 @@ const Policy = () => {
                                             </option>
                                         ))}
                                     </select>
+                                    {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
                                 </div>
 
                                 {/* PUBLISH DATE */}
@@ -378,16 +375,12 @@ const Policy = () => {
 
                                     <input
                                         type="date"
-                                        value={selectedContent.startDate}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                startDate:
-                                                    e.target.value,
-                                            })
-                                        }
+                                        name="startDate"
+                                        value={values.startDate}
+                                        onChange={handleChange}
                                         className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     />
+                                    {errors.startDate && <span className="text-sm text-red-400">{errors.startDate}</span>}
                                 </div>
 
                                 {/* ARCHIVE DATE */}
@@ -398,16 +391,12 @@ const Policy = () => {
 
                                     <input
                                         type="date"
-                                        value={selectedContent.endDate}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                endDate:
-                                                    e.target.value,
-                                            })
-                                        }
+                                        name="endDate"
+                                        value={values.endDate}
+                                        onChange={handleChange}
                                         className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     />
+                                    {errors.endDate && <span className="text-sm text-red-400">{errors.endDate}</span>}
                                 </div>
 
                                 {/* DESCRIPTION */}
@@ -418,19 +407,13 @@ const Policy = () => {
 
                                     <textarea
                                         rows="5"
-                                        value={selectedContent.description}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                description: e.target.value.replace(
-                                                    /[^a-zA-Z0-9\s.,]/g,
-                                                    ""
-                                                ),
-                                            })
-                                        }
+                                        name="description"
+                                        value={values.description}
+                                        onChange={handleChange}
                                         placeholder="Write description..."
                                         className="w-full px-4 py-2 transition border border-slate-200 bg-slate-50/70 outline-none resize-none rounded-2xl focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
                                     />
+                                    {errors.description && <span className="text-sm text-red-400">{errors.description}</span>}
                                 </div>
 
                                 {/* FILE */}
@@ -442,13 +425,7 @@ const Policy = () => {
                                     <div className="p-4 border-2 border-gray-300 border-dashed rounded-2xl">
                                         <input
                                             type="file"
-                                            onChange={(e) =>
-                                                setSelectedContent({
-                                                    ...selectedContent,
-                                                    file:
-                                                        e.target.files[0],
-                                                })
-                                            }
+                                            onChange={(e) =>setFieldValue("file",e.target.files[0])}
                                             className="w-full text-sm"
                                         />
                                     </div>

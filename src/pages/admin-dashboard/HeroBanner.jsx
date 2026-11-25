@@ -20,6 +20,7 @@ import { toast } from "react-toastify";
 import RESTClient from "../../services/RESTClient";
 import { ImageRenderer } from "../../utils/ImageRenderer";
 import { pageStatusList } from "../../utils/constants";
+import { useFormik } from "formik";
 
 const HeroBanner = () => {
     const [slides, setSlides] = useState([]);
@@ -31,7 +32,7 @@ const HeroBanner = () => {
     const [saving, setSaving] = useState(false);
     const [isFormOpen, setIsFormOpen] = useState(false);
 
-    const [formData, setFormData] = useState({
+    const [banner, setBanner] = useState({
         id: "",
         title: "",
         description: "",
@@ -39,6 +40,45 @@ const HeroBanner = () => {
         pageStatus: "DRAFT",
         file: null,
     });
+
+    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, setErrors, setFieldValue } = useFormik({
+        initialValues: banner,
+        validationSchema: null,
+        enableReinitialize: true,
+        onSubmit: async (value, action) => {
+            const payload = new FormData();
+
+            if (value.file) {
+                payload.append("file", value.file);
+            }
+            delete value.file;
+
+            payload.append(
+                "request",
+                new Blob([JSON.stringify(value)], {
+                    type: "application/json",
+                })
+            );
+            await RESTClient.postFormData("/cms/admin/banner", payload)
+                .then(response => {
+                    setSaving(true);
+                    getAllSlides();
+                    action.resetForm();
+                    toast.success(response.data);
+                    setIsFormOpen(false);
+                })
+                .catch(error => {
+                    if (error.response.status === 400) {
+                        setErrors(error.response.data);
+                    }
+                    console.error("ERROR: ", error.response);
+                })
+                .finally(() => {
+                    setSaving(false);
+                })
+        }
+    });
+
 
     // ================= GET =================
 
@@ -59,8 +99,7 @@ const HeroBanner = () => {
 
     const resetForm = () => {
         setActiveSlide(null);
-
-        setFormData({
+        setBanner({
             id: "",
             title: "",
             description: "",
@@ -80,58 +119,6 @@ const HeroBanner = () => {
     const handleCloseForm = () => {
         resetForm();
         setIsFormOpen(false);
-    };
-
-    // ================= SAVE / UPDATE =================
-
-    const handleSave = async () => {
-        if (!formData.title.trim()) {
-            toast.error("Please enter headline");
-            return;
-        }
-
-        if (!formData.lang) {
-            toast.error("Please select language");
-            return;
-        }
-
-        if (!formData.file && !formData.id) {
-            toast.error("Please upload hero image");
-            return;
-        }
-
-        const payload = new FormData();
-
-        if (formData.file) {
-            payload.append("file", formData.file);
-        }
-
-        const { file, ...requestData } = formData;
-
-        payload.append(
-            "request",
-            new Blob([JSON.stringify(requestData)], {
-                type: "application/json",
-            })
-        );
-
-        setSaving(true);
-
-        try {
-            await RESTClient.postFormData(
-                "/cms/admin/banner",
-                payload
-            );
-
-            resetForm();
-            setIsFormOpen(false);
-            getAllSlides();
-        } catch (error) {
-            console.error("ERROR:", error);
-            toast.error("Unable to save banner");
-        } finally {
-            setSaving(false);
-        }
     };
 
     // ================= DELETE =================
@@ -154,26 +141,6 @@ const HeroBanner = () => {
         }
     };
 
-    // ================= VALIDATION =================
-
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-
-        let filteredValue = value;
-
-        if (name === "title") {
-            filteredValue = value.replace(/[^A-Za-z\s()]/g, "");
-        }
-
-        if (name === "description") {
-            filteredValue = value.replace(/[^A-Za-z\s,.()]/g, "");
-        }
-
-        setFormData((prev) => ({
-            ...prev,
-            [name]: filteredValue,
-        }));
-    };
     // ================= IMAGE UPLOAD =================
 
     const handleFileChange = (e) => {
@@ -200,10 +167,7 @@ const HeroBanner = () => {
             return;
         }
 
-        setFormData((prev) => ({
-            ...prev,
-            file,
-        }));
+        setFieldValue("file",file);
     };
 
     // ================= EDIT =================
@@ -211,15 +175,7 @@ const HeroBanner = () => {
     const handleEdit = (item) => {
         setActiveSlide(item.id);
         setIsFormOpen(true);
-
-        setFormData({
-            id: item.id,
-            title: item.title || "",
-            lang: item.lang || "",
-            description: item.description || "",
-            pageStatus: item.pageStatus || "DRAFT",
-            file: null,
-        });
+        setBanner(item);
     };
 
     // ================= VIEW =================
@@ -578,7 +534,7 @@ const HeroBanner = () => {
                                 </div>
 
                                 <h2 className="text-xl font-bold text-white">
-                                    {formData.id ? "Edit Hero Banner" : "Add Hero Banner"}
+                                    {values.id ? "Edit Hero Banner" : "Add Hero Banner"}
                                 </h2>
 
                                 <p className="mt-1.5 text-xs text-blue-100/80">
@@ -612,10 +568,13 @@ const HeroBanner = () => {
                                 <input
                                     type="text"
                                     name="title"
-                                    value={formData.title}
+                                    value={values.title}
                                     onChange={handleChange}
+                                    onBlur={handleBlur}
                                     placeholder="Enter headline"
+                                    className={inputClass}
                                 />
+                                {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
                             </div>
 
                             {/* LANGUAGE */}
@@ -631,9 +590,9 @@ const HeroBanner = () => {
 
                                 <select
                                     name="lang"
-                                    value={formData.lang}
+                                    value={values.lang}
                                     onChange={handleChange}
-                                    className={`${inputClass} cursor-pointer ${!formData.lang ? "text-slate-400" : ""
+                                    className={`${inputClass} cursor-pointer ${!values.lang ? "text-slate-400" : ""
                                         }`}
                                 >
                                     <option value="" disabled>
@@ -642,6 +601,7 @@ const HeroBanner = () => {
                                     <option value="hi">Hindi</option>
                                     <option value="en">English</option>
                                 </select>
+                                {errors.lang && <span className="text-sm text-red-400">{errors.lang}</span>}
                             </div>
 
                             {/* SUBTITLE */}
@@ -656,12 +616,13 @@ const HeroBanner = () => {
 
                                 <textarea
                                     name="description"
-                                    value={formData.description}
+                                    value={values.description}
                                     onChange={handleChange}
                                     rows={4}
                                     placeholder="Enter subtitle or description..."
                                     className={`${inputClass} resize-none`}
                                 />
+                                {errors.description && <span className="text-sm text-red-400">{errors.description}</span>}
                             </div>
 
                             {/* STATUS */}
@@ -676,7 +637,7 @@ const HeroBanner = () => {
 
                                 <select
                                     name="pageStatus"
-                                    value={formData.pageStatus}
+                                    value={values.pageStatus}
                                     onChange={handleChange}
                                     className={`${inputClass} cursor-pointer`}
                                 >
@@ -686,6 +647,7 @@ const HeroBanner = () => {
                                         </option>
                                     ))}
                                 </select>
+                                {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
                             </div>
 
                             {/* HERO IMAGE */}
@@ -696,7 +658,7 @@ const HeroBanner = () => {
                                         <FiImage size={15} />
                                     </span>
                                     HERO IMAGE
-                                    {!formData.id && (
+                                    {!values.id && (
                                         <span className="text-red-500">*</span>
                                     )}
                                 </label>
@@ -707,8 +669,8 @@ const HeroBanner = () => {
                                     </div>
 
                                     <p className="mt-4 text-sm font-bold text-slate-700">
-                                        {formData.file
-                                            ? formData.file.name
+                                        {values.file
+                                            ? values.file.name
                                             : "Click to upload image"}
                                     </p>
 
@@ -722,27 +684,28 @@ const HeroBanner = () => {
                                         onChange={handleFileChange}
                                         className="hidden"
                                     />
+                                    {errors.file && <span className="text-sm text-red-400">{errors.file}</span>}
                                 </label>
 
-                                {formData.id && !formData.file && (
+                                {values.id && !values.file && (
                                     <p className="mt-2 text-xs text-slate-400">
                                         Leave empty to keep the existing image.
                                     </p>
                                 )}
 
-                                {formData.file && (
+                                {values.file && (
                                     <div className="mt-3 flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50 p-3">
                                         <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-emerald-700">
                                             <FiCheckCircle size={17} />
                                             <span className="truncate">
-                                                {formData.file.name}
+                                                {values.file.name}
                                             </span>
                                         </div>
 
                                         <button
                                             type="button"
                                             onClick={() =>
-                                                setFormData((prev) => ({
+                                                setBanner((prev) => ({
                                                     ...prev,
                                                     file: null,
                                                 }))
@@ -760,7 +723,7 @@ const HeroBanner = () => {
                             <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row">
                                 <button
                                     type="button"
-                                    onClick={resetForm}
+                                    onClick={handleReset}
                                     className="hero-btn flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-600 hover:border-slate-300 hover:bg-slate-50"
                                 >
                                     Reset
@@ -768,7 +731,7 @@ const HeroBanner = () => {
 
                                 <button
                                     type="button"
-                                    onClick={handleSave}
+                                    onClick={handleSubmit}
                                     disabled={saving}
                                     className="hero-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#17365d] to-[#285888] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/15 disabled:opacity-60"
                                 >
@@ -776,7 +739,7 @@ const HeroBanner = () => {
 
                                     {saving
                                         ? "Saving..."
-                                        : formData.id
+                                        : values.id
                                             ? "Update"
                                             : "Save"}
 
@@ -854,7 +817,7 @@ const HeroBanner = () => {
                             </button>
 
                             <button
-                                onClick={() => handleDelete(formData.id)}
+                                onClick={() => handleDelete(values.id)}
                                 className="hero-btn flex-1 rounded-xl bg-red-500 py-3 text-sm font-bold text-white hover:bg-red-600 hover:shadow-lg"
                             >
                                 Delete

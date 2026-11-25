@@ -5,6 +5,7 @@ import adminAPI from "../../api/AdminAPI";
 import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
 import { pageStatusList } from "../../utils/constants";
+import { useFormik } from "formik";
 
 const Who = () => {
     const [deleteId, setDeleteId] = useState(null);
@@ -16,9 +17,6 @@ const Who = () => {
 
     const [showModal, setShowModal] = useState(false);
     const [editId, setEditId] = useState(null);
-
-    const [errors, setErrors] = useState({});
-
     // PAGINATION
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
@@ -31,7 +29,31 @@ const Who = () => {
         email: "",
         pageStatus: "DRAFT",
     });
+    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, setErrors, setFieldValue } = useFormik({
+        initialValues: formData,
+        validationSchema: null,
+        enableReinitialize: true,
+        onSubmit: async (value, action) => {
+            const payload = new FormData();
+            payload.append("file", value.file);
+            delete value.file;
+            payload.append("request", new Blob([JSON.stringify(value)], { type: "application/json" }));
 
+            await RESTClient.postFormData("/cms/admin/who", payload)
+                .then(response => {
+                    toast.success(response.data);
+                    setShowModal(false);
+                    fetchWhoData();
+                    action.resetForm();
+                })
+                .catch(error => {
+                    if (error.response.status === 400) {
+                        setErrors(error.response.data);
+                    }
+                    console.error("ERROR: ", error);
+                });
+        }
+    })
     // FETCH
     const fetchWhoData = async () => {
         await RESTClient.get("cms/admin/who-is-who")
@@ -88,71 +110,22 @@ const Who = () => {
         endIndex,
     );
 
-    // SUBMIT
-    const handleSubmit = async () => {
-        try {
-            const params = {
-                department: formData.department,
-                name: formData.name,
-                designation: formData.designation,
-                contactNo: formData.contactNo,
-                email: formData.email,
-                pageStatus: formData.pageStatus,
-            };
-
-            const payload = new FormData();
-
-            payload.append("request", new Blob([JSON.stringify(params)], { type: "application/json" }));
-            payload.append("file", null);
-
-            await RESTClient.postFormData("/cms/admin/who", payload)
-                .then(response => toast.success(response.data))
-                .catch(error => console.error("ERROR: ", error));
-
-            setShowModal(false);
-            setFormData({
-                department: "",
-                name: "",
-                designation: "",
-                contactNo: "",
-                email: "",
-                pageStatus: "DRAFT",
-            });
-
-            fetchWhoData();
-        } catch (error) {
-            console.log("Submit Error:", error);
-        }
-    };
-
     // EDIT
     const handleEdit = (item) => {
         setEditId(item.id);
-        setFormData({
-            id: item.id,
-            department: item.department,
-            name: item.name,
-            designation: item.designation,
-            contactNo: item.contactNo,
-            email: item.email,
-            pageStatus: item.pageStatus,
-        });
+        setFormData(item);
         setShowModal(true);
     };
 
     // DELETE
     const handleDelete = async (id) => {
         await RESTClient.patch("cms/admin/who/delete?whoId=" + id)
-                    .then(response => {
-                        toast.success(response.data);
-                        setShowDeleteModal(false);
-                        fetchWhoData();
-                    })
-                    .catch(error => console.error("ERROR: ", error));
-    };
-
-    // STATUS
-    const handleStatusChange = async (item) => {
+            .then(response => {
+                toast.success(response.data);
+                setShowDeleteModal(false);
+                fetchWhoData();
+            })
+            .catch(error => console.error("ERROR: ", error));
     };
 
     return (
@@ -235,213 +208,213 @@ const Who = () => {
 
                 {/* FILTER */}
                 <div className="grid grid-cols-1 gap-4 border-b border-slate-100 bg-slate-50/60 p-4 sm:grid-cols-2 xl:grid-cols-4 md:p-5">
-                <input
-                    type="text"
-                    placeholder="Enter name"
-                    value={search}
-                    onChange={(e) => {
-                        setSearch(e.target.value);
-                        setCurrentPage(1);
-                    }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
-                />
+                    <input
+                        type="text"
+                        placeholder="Enter name"
+                        value={search}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            setCurrentPage(1);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
+                    />
 
-                <input
-                    type="text"
-                    placeholder="Department"
-                    value={departmentSearch}
-                    onChange={(e) => {
-                        setDepartmentSearch(e.target.value);
-                        setCurrentPage(1);
-                    }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
-                />
+                    <input
+                        type="text"
+                        placeholder="Department"
+                        value={departmentSearch}
+                        onChange={(e) => {
+                            setDepartmentSearch(e.target.value);
+                            setCurrentPage(1);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
+                    />
 
-                <input
-                    type="text"
-                    placeholder="Designation"
-                    value={designationSearch}
-                    onChange={(e) => {
-                        setDesignationSearch(e.target.value);
-                        setCurrentPage(1);
-                    }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
-                />
-
-                <button
-                    onClick={() => {
-                        setSearch("");
-                        setDepartmentSearch("");
-                        setDesignationSearch("");
-                        setCurrentPage(1);
-                    }}
-                    className="w-full rounded-xl bg-[#244b7b] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#17365d] sm:text-base"
-                >
-                    Reset Filter
-                </button>
-            </div>
-
-            {/* TABLE */}
-            {/* INDUSTRIES DEPARTMENT */}
-            <div className="overflow-hidden bg-white">
-                <div className="overflow-x-auto">
-                    <table className="who-table w-full min-w-[900px] border-collapse">
-                        <thead className="bg-[#17365d]">
-                            <tr className="text-xs font-bold tracking-wide text-blue-50">
-                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
-                                    NAME
-                                </th>
-
-                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
-                                    DEPARTMENT
-                                </th>
-
-                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
-                                    DESIGNATION
-                                </th>
-
-                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
-                                    MOBILE NUMBER
-                                </th>
-
-                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
-                                    EMAIL
-                                </th>
-
-                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-center">
-                                    STATUS
-                                </th>
-
-                                <th className="border-b border-blue-900/20 px-4 py-3.5 text-center">
-                                    ACTION
-                                </th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {whoData.map(
-                                (item) => (
-                                    <tr
-                                        key={item.id}
-                                        className="border-b border-slate-100"
-                                    >
-                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
-                                            {item.name}
-                                        </td>
-
-                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
-                                            {item.department}
-                                        </td>
-
-                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
-                                            {item.designation}
-                                        </td>
-
-                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
-                                            {item.contactNo || "-"}
-                                        </td>
-
-                                        <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
-                                            {item.email || "-"}
-                                        </td>
-
-                                        <td className="border-b border-slate-100 px-4 py-3.5 text-center">
-                                            <span
-                                                className={`rounded-full px-3 py-1 text-xs font-bold ${item.status === "LIVE"
-                                                    ? "bg-green-100 text-green-700"
-                                                    : "bg-blue-100 text-blue-800"
-                                                    }`}
-                                            >
-                                                {item.pageStatus}
-                                            </span>
-                                        </td>
-
-                                        <td className="border-b border-slate-100 px-4 py-3.5">
-                                            <div className="flex justify-center gap-2">
-                                                <button
-                                                    onClick={() =>
-                                                        handleEdit(item)
-                                                    }
-                                                    className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-600 hover:text-white"
-                                                >
-                                                    Edit
-                                                </button>
-
-                                                <button
-                                                    onClick={() =>{
-                                                        setDeleteId(item.id);
-                                                        setShowDeleteModal(true);
-                                                    } }
-                                                    className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-600 hover:text-white"
-                                                >
-                                                    Delete
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ),
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-            {/* PAGINATION */}
-            {totalPages > 1 && (
-                <div className="flex flex-wrap items-center justify-center gap-2 border-t border-slate-100 p-4">
+                    <input
+                        type="text"
+                        placeholder="Designation"
+                        value={designationSearch}
+                        onChange={(e) => {
+                            setDesignationSearch(e.target.value);
+                            setCurrentPage(1);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#244b7b] focus:ring-4 focus:ring-blue-900/10"
+                    />
 
                     <button
-                        onClick={() =>
-                            setCurrentPage((prev) =>
-                                prev > 1 ? prev - 1 : 1
-                            )
-                        }
-                        disabled={currentPage === 1}
-                        className={`rounded-lg px-4 py-2 text-sm font-medium transition ${currentPage === 1
-                            ? "cursor-not-allowed bg-slate-100 text-slate-400"
-                            : "bg-[#244b7b] text-white hover:bg-[#17365d]"
-                            }`}
+                        onClick={() => {
+                            setSearch("");
+                            setDepartmentSearch("");
+                            setDesignationSearch("");
+                            setCurrentPage(1);
+                        }}
+                        className="w-full rounded-xl bg-[#244b7b] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#17365d] sm:text-base"
                     >
-                        Prev
+                        Reset Filter
                     </button>
+                </div>
 
-                    {[...Array(totalPages)].map(
-                        (_, index) => (
+                {/* TABLE */}
+                {/* INDUSTRIES DEPARTMENT */}
+                <div className="overflow-hidden bg-white">
+                    <div className="overflow-x-auto">
+                        <table className="who-table w-full min-w-[900px] border-collapse">
+                            <thead className="bg-[#17365d]">
+                                <tr className="text-xs font-bold tracking-wide text-blue-50">
+                                    <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
+                                        NAME
+                                    </th>
+
+                                    <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
+                                        DEPARTMENT
+                                    </th>
+
+                                    <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
+                                        DESIGNATION
+                                    </th>
+
+                                    <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
+                                        MOBILE NUMBER
+                                    </th>
+
+                                    <th className="border-b border-blue-900/20 px-4 py-3.5 text-left">
+                                        EMAIL
+                                    </th>
+
+                                    <th className="border-b border-blue-900/20 px-4 py-3.5 text-center">
+                                        STATUS
+                                    </th>
+
+                                    <th className="border-b border-blue-900/20 px-4 py-3.5 text-center">
+                                        ACTION
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {whoData.map(
+                                    (item) => (
+                                        <tr
+                                            key={item.id}
+                                            className="border-b border-slate-100"
+                                        >
+                                            <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
+                                                {item.name}
+                                            </td>
+
+                                            <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
+                                                {item.department}
+                                            </td>
+
+                                            <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
+                                                {item.designation}
+                                            </td>
+
+                                            <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
+                                                {item.contactNo || "-"}
+                                            </td>
+
+                                            <td className="border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700">
+                                                {item.email || "-"}
+                                            </td>
+
+                                            <td className="border-b border-slate-100 px-4 py-3.5 text-center">
+                                                <span
+                                                    className={`rounded-full px-3 py-1 text-xs font-bold ${item.status === "LIVE"
+                                                        ? "bg-green-100 text-green-700"
+                                                        : "bg-blue-100 text-blue-800"
+                                                        }`}
+                                                >
+                                                    {item.pageStatus}
+                                                </span>
+                                            </td>
+
+                                            <td className="border-b border-slate-100 px-4 py-3.5">
+                                                <div className="flex justify-center gap-2">
+                                                    <button
+                                                        onClick={() =>
+                                                            handleEdit(item)
+                                                        }
+                                                        className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-600 hover:text-white"
+                                                    >
+                                                        Edit
+                                                    </button>
+
+                                                    <button
+                                                        onClick={() => {
+                                                            setDeleteId(item.id);
+                                                            setShowDeleteModal(true);
+                                                        }}
+                                                        className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-600 hover:text-white"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ),
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* PAGINATION */}
+                    {totalPages > 1 && (
+                        <div className="flex flex-wrap items-center justify-center gap-2 border-t border-slate-100 p-4">
+
                             <button
-                                key={index}
                                 onClick={() =>
-                                    setCurrentPage(index + 1)
+                                    setCurrentPage((prev) =>
+                                        prev > 1 ? prev - 1 : 1
+                                    )
                                 }
-                                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${currentPage === index + 1
-                                    ? "bg-[#244b7b] text-white"
-                                    : "border border-slate-200 text-slate-600 hover:bg-slate-50"
+                                disabled={currentPage === 1}
+                                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${currentPage === 1
+                                    ? "cursor-not-allowed bg-slate-100 text-slate-400"
+                                    : "bg-[#244b7b] text-white hover:bg-[#17365d]"
                                     }`}
                             >
-                                {index + 1}
+                                Prev
                             </button>
-                        ),
-                    )}
 
-                    <button
-                        onClick={() =>
-                            setCurrentPage((prev) =>
-                                prev < totalPages
-                                    ? prev + 1
-                                    : prev
-                            )
-                        }
-                        disabled={
-                            currentPage === totalPages
-                        }
-                        className={`rounded-lg px-4 py-2 text-sm font-medium transition ${currentPage === totalPages
-                            ? "cursor-not-allowed bg-slate-100 text-slate-400"
-                            : "bg-[#244b7b] text-white hover:bg-[#17365d]"
-                            }`}
-                    >
-                        Next
-                    </button>
+                            {[...Array(totalPages)].map(
+                                (_, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() =>
+                                            setCurrentPage(index + 1)
+                                        }
+                                        className={`rounded-lg px-4 py-2 text-sm font-medium transition ${currentPage === index + 1
+                                            ? "bg-[#244b7b] text-white"
+                                            : "border border-slate-200 text-slate-600 hover:bg-slate-50"
+                                            }`}
+                                    >
+                                        {index + 1}
+                                    </button>
+                                ),
+                            )}
+
+                            <button
+                                onClick={() =>
+                                    setCurrentPage((prev) =>
+                                        prev < totalPages
+                                            ? prev + 1
+                                            : prev
+                                    )
+                                }
+                                disabled={
+                                    currentPage === totalPages
+                                }
+                                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${currentPage === totalPages
+                                    ? "cursor-not-allowed bg-slate-100 text-slate-400"
+                                    : "bg-[#244b7b] text-white hover:bg-[#17365d]"
+                                    }`}
+                            >
+                                Next
+                            </button>
+                        </div>
+                    )}
                 </div>
-            )}
-            </div>
             </div>
 
             {/* DELETE MODAL */}
@@ -499,179 +472,147 @@ const Who = () => {
 
                         <div className="max-h-[70vh] overflow-y-auto p-5 md:p-6">
                             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            {/* DEPARTMENT */}
-                            {/* DEPARTMENT */}
-                            <div>
-                                <select
-                                    value={formData.department}
-                                    onChange={(e) =>
-                                        setFormData({
-                                            ...formData,
-                                            department: e.target.value,
-                                        })
-                                    }
-                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.department
-                                        ? "border-red-500"
-                                        : "border-slate-200 focus:border-[#244b7b]"
-                                        }`}
-                                >
-                                    <option value="">
-                                        Select Department
-                                    </option>
-
-                                    <option value="Industries Department">
-                                        Industries Department
-                                    </option>
-
-                                    <option value="Factories & Boilers">
-                                        Factories & Boilers
-                                    </option>
-
-                                    <option value="Assistant Directors">
-                                        Assistant Directors
-                                    </option>
-                                </select>
-
-                                {errors.department && (
-                                    <p className="mt-1 text-sm text-red-500">
-                                        {errors.department}
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* NAME */}
-                            <div>
-                                <input
-                                    type="text"
-                                    placeholder="Name"
-                                    value={formData.name}
-                                    onChange={(e) => {
-                                        setFormData({
-                                            ...formData,
-                                            name: e.target.value,
-                                        });
-                                    }}
-                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.name
-                                        ? "border-red-500"
-                                        : "border-slate-200 focus:border-[#244b7b]"
-                                        }`}
-                                />
-
-                                {errors.name && (
-                                    <p className="mt-1 text-sm text-red-500">
-                                        {errors.name}
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* DESIGNATION */}
-                            <div>
-                                <input
-                                    type="text"
-                                    placeholder="Designation"
-                                    value={
-                                        formData.designation
-                                    }
-                                    onChange={(e) => {
-                                        setFormData({
-                                            ...formData,
-                                            designation: e.target.value,
-                                        });
-                                    }}
-                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.designation
-                                        ? "border-red-500"
-                                        : "border-slate-200 focus:border-[#244b7b]"
-                                        }`}
-                                />
-
-                                {errors.designation && (
-                                    <p className="mt-1 text-sm text-red-500">
-                                        {
-                                            errors.designation
-                                        }
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* MOBILE */}
-                            <div>
-                                <input
-                                    type="text"
-                                    placeholder="Mobile"
-                                    value={formData.contactNo}
-                                    onChange={(e) => {
-                                        const value = e.target.value
-                                            .replace(/\D/g, "")
-                                            .slice(0, 10);
-
-                                        setFormData({
-                                            ...formData,
-                                            contactNo: value,
-                                        });
-                                    }}
-                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.contactNo
-                                        ? "border-red-500"
-                                        : "border-slate-200 focus:border-[#244b7b]"
-                                        }`}
-                                />
-
-                                {errors.contactNo && (
-                                    <p className="mt-1 text-sm text-red-500">
-                                        {errors.contactNo}
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* EMAIL */}
-                            <div>
-                                <input
-                                    type="email"
-                                    placeholder="Email"
-                                    value={formData.email}
-                                    onChange={(e) => {
-                                        const value = e.target.value.replace(
-                                            /\s/g,
-                                            ""
-                                        );
-
-                                        setFormData({
-                                            ...formData,
-                                            email: value,
-                                        });
-                                    }}
-                                    className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.email
-                                        ? "border-red-500"
-                                        : "border-slate-200 focus:border-[#244b7b]"
-                                        }`}
-                                />
-
-                                {errors.email && (
-                                    <p className="mt-1 text-sm text-red-500">
-                                        {errors.email}
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* STATUS */}
-                            <div>
-                                <select
-                                    value={formData.pageStatus}
-                                    onChange={(e) =>
-                                        setFormData({
-                                            ...formData,
-                                            pageStatus:
-                                                e.target.value,
-                                        })
-                                    }
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
-                                >
-                                    {pageStatusList.map((status) => (
-                                        <option key={status.key} value={status.value}>
-                                            {status.value}
+                                {/* DEPARTMENT */}
+                                <div>
+                                    <select
+                                        name="department"
+                                        value={values.department}
+                                        onChange={handleChange}
+                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.department
+                                            ? "border-red-500"
+                                            : "border-slate-200 focus:border-[#244b7b]"
+                                            }`}
+                                    >
+                                        <option value="">
+                                            Select Department
                                         </option>
-                                    ))}
-                                </select>
-                            </div>
+
+                                        <option value="Industries Department">
+                                            Industries Department
+                                        </option>
+
+                                        <option value="Factories & Boilers">
+                                            Factories & Boilers
+                                        </option>
+
+                                        <option value="Assistant Directors">
+                                            Assistant Directors
+                                        </option>
+                                    </select>
+
+                                    {errors.department && (
+                                        <p className="mt-1 text-sm text-red-500">
+                                            {errors.department}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* NAME */}
+                                <div>
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        placeholder="Name"
+                                        value={values.name}
+                                        onChange={handleChange}
+                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.name
+                                            ? "border-red-500"
+                                            : "border-slate-200 focus:border-[#244b7b]"
+                                            }`}
+                                    />
+
+                                    {errors.name && (
+                                        <p className="mt-1 text-sm text-red-500">
+                                            {errors.name}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* DESIGNATION */}
+                                <div>
+                                    <input
+                                        type="text"
+                                        name="designation"
+                                        placeholder="Designation"
+                                        value={values.designation}
+                                        onChange={handleChange}
+                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.designation
+                                            ? "border-red-500"
+                                            : "border-slate-200 focus:border-[#244b7b]"
+                                            }`}
+                                    />
+
+                                    {errors.designation && (
+                                        <p className="mt-1 text-sm text-red-500">
+                                            {
+                                                errors.designation
+                                            }
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* MOBILE */}
+                                <div>
+                                    <input
+                                        type="text"
+                                        name="contactNo"
+                                        placeholder="Mobile"
+                                        value={values.contactNo}
+                                        onChange={handleChange}
+                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.contactNo
+                                            ? "border-red-500"
+                                            : "border-slate-200 focus:border-[#244b7b]"
+                                            }`}
+                                    />
+
+                                    {errors.contactNo && (
+                                        <p className="mt-1 text-sm text-red-500">
+                                            {errors.contactNo}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* EMAIL */}
+                                <div>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        placeholder="Email"
+                                        value={values.email}
+                                        onChange={handleChange}
+                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.email
+                                            ? "border-red-500"
+                                            : "border-slate-200 focus:border-[#244b7b]"
+                                            }`}
+                                    />
+
+                                    {errors.email && (
+                                        <p className="mt-1 text-sm text-red-500">
+                                            {errors.email}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* STATUS */}
+                                <div>
+                                    <select
+                                        name="pageStatus"
+                                        value={formData.pageStatus}
+                                        onChange={handleChange}
+                                        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
+                                    >
+                                        {pageStatusList.map((status) => (
+                                            <option key={status.key} value={status.value}>
+                                                {status.value}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {errors.pageStatus && (
+                                        <p className="mt-1 text-sm text-red-500">
+                                            {errors.pageStatus}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
 
                             {/* BUTTONS */}
@@ -687,6 +628,7 @@ const Who = () => {
                             </button>
 
                             <button
+                                type="button"
                                 onClick={handleSubmit}
                                 className="w-full rounded-xl bg-[#244b7b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#17365d] sm:w-auto"
                             >

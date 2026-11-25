@@ -22,6 +22,7 @@ import {
 import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
 import { pageStatusList } from "../../utils/constants";
+import { useFormik } from "formik";
 
 const News = () => {
     const [newsList, setNewsList] = useState([]);
@@ -41,17 +42,17 @@ const News = () => {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
 
-    
+
     // PAGINATION
-const [currentPage, setCurrentPage] = useState(1);
-const [pageSize, setPageSize] = useState(5);
-const [totalPages, setTotalPages] = useState(0);
-const [totalElements, setTotalElements] = useState(0);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(5);
+    const [totalPages, setTotalPages] = useState(0);
+    const [totalElements, setTotalElements] = useState(0);
 
-const indexOfLastItem = currentPage * pageSize;
-const indexOfFirstItem = indexOfLastItem - pageSize;
+    const indexOfLastItem = currentPage * pageSize;
+    const indexOfFirstItem = indexOfLastItem - pageSize;
 
-    const [formData, setFormData] = useState({
+    const [news, setNews] = useState({
         title: "",
         lang: "",
         contentType: "",
@@ -59,8 +60,44 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
         endDate: "",
         description: "",
         file: null,
-        pageStatus: "LIVE",
+        pageStatus: "DRAFT",
     });
+
+    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, touched, setErrors, setFieldValue } = useFormik({
+        initialValues: news,
+        validationSchema: null,
+        enableReinitialize: true,
+        onSubmit: async (value, action) => {
+            const payload = new FormData();
+            payload.append("file", value.file);
+
+            delete value.file;
+
+            payload.append(
+                "request",
+                new Blob([JSON.stringify(value)], {
+                    type: "application/json",
+                })
+            );
+
+            setSaving(true);
+
+            await RESTClient.postFormData("/cms/admin/news", payload)
+                .then((response) => {
+                    toast.success(response.data);
+                    setShowModal(false);
+                    resetForm();
+                    fetchNews();
+                })
+                .catch((error) => {
+                    if (error.response.status === 400) {
+                        setErrors(error.response.data);
+                    }
+                    console.error("ERROR: ", error);
+                })
+                .finally(() => setSaving(false));
+        }
+    })
 
     // ================= FETCH =================
 
@@ -106,7 +143,7 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
     // ================= RESET =================
 
     const resetForm = () => {
-        setFormData({
+        setNews({
             id: "",
             title: "",
             lang: "",
@@ -115,7 +152,7 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
             endDate: "",
             description: "",
             file: null,
-            pageStatus: "LIVE",
+            pageStatus: "DRAFT",
         });
 
         setActive(0);
@@ -149,19 +186,7 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
 
     const handleEdit = (item) => {
         setActive(item.id);
-
-        setFormData({
-            id: item.id,
-            title: item.title || "",
-            lang: "",
-            contentType: item.contentType || "",
-            startDate: item.startDate || "",
-            endDate: item.endDate || "",
-            description: item.description || "",
-            file: null,
-            pageStatus: item.status || "LIVE",
-        });
-
+        setNews(item);
         setShowModal(true);
     };
 
@@ -170,35 +195,6 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
     const handleView = (item) => {
         setViewData(item);
         setShowViewModal(true);
-    };
-
-    // ================= SUBMIT =================
-
-    const handleSubmit = async () => {
-        const payload = new FormData();
-        payload.append("file", formData.file);
-
-        const requestData = { ...formData };
-        delete requestData.file;
-
-        payload.append(
-            "request",
-            new Blob([JSON.stringify(requestData)], {
-                type: "application/json",
-            })
-        );
-
-        setSaving(true);
-
-        await RESTClient.postFormData("/cms/admin/news", payload)
-            .then((response) => {
-                toast.success(response.data);
-                setShowModal(false);
-                resetForm();
-                fetchNews();
-            })
-            .catch((error) => console.error("ERROR: ", error))
-            .finally(() => setSaving(false));
     };
 
     // ================= FILTER RESET =================
@@ -541,14 +537,13 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
                                                         </span>
 
                                                         <span
-                                                            className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                                                                item.pageStatus === "PUBLISH" ||
+                                                            className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${item.pageStatus === "PUBLISH" ||
                                                                 item.pageStatus === "LIVE"
-                                                                    ? "bg-emerald-50 text-emerald-700"
-                                                                    : item.pageStatus === "DRAFT"
-                                                                        ? "bg-amber-50 text-amber-700"
-                                                                        : "bg-red-50 text-red-700"
-                                                            }`}
+                                                                ? "bg-emerald-50 text-emerald-700"
+                                                                : item.pageStatus === "DRAFT"
+                                                                    ? "bg-amber-50 text-amber-700"
+                                                                    : "bg-red-50 text-red-700"
+                                                                }`}
                                                         >
                                                             {item.pageStatus || item.status || "DRAFT"}
                                                         </span>
@@ -715,11 +710,10 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
                                                 <button
                                                     key={page}
                                                     onClick={() => setCurrentPage(page)}
-                                                    className={`hero-btn h-9 min-w-9 rounded-lg px-3 text-xs font-bold ${
-                                                        currentPage === page
-                                                            ? "bg-[#17365d] text-white shadow-md"
-                                                            : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50"
-                                                    }`}
+                                                    className={`hero-btn h-9 min-w-9 rounded-lg px-3 text-xs font-bold ${currentPage === page
+                                                        ? "bg-[#17365d] text-white shadow-md"
+                                                        : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50"
+                                                        }`}
                                                 >
                                                     {page}
                                                 </button>
@@ -807,22 +801,14 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
 
                                     <input
                                         type="text"
-                                        value={formData.title}
-                                        onChange={(e) => {
-                                            const value = e.target.value.replace(
-                                                /[^A-Za-z0-9\s()]/g,
-                                                ""
-                                            );
-
-                                            setFormData({
-                                                ...formData,
-                                                title: value,
-                                            });
-                                        }}
+                                        name="title"
+                                        value={values.title}
+                                        onBlur={handleBlur}
+                                        onChange={handleChange}
                                         placeholder="Enter news title"
                                         className={inputClass}
                                     />
-
+                                    {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
                                 </div>
 
                                 {/* CATEGORY */}
@@ -838,20 +824,13 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
 
                                     <input
                                         type="text"
-                                        value={formData.contentType}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                contentType: e.target.value.replace(
-                                                    /[^A-Za-z\s()]/g,
-                                                    ""
-                                                ),
-                                            })
-                                        }
+                                        name="contentType"
+                                        value={values.contentType}
+                                        onChange={handleChange}
                                         placeholder="Enter category"
                                         className={inputClass}
                                     />
-
+                                    {errors.contentType && <span className="text-sm text-red-400">{errors.contentType}</span>}
                                 </div>
 
                                 {/* LANGUAGE */}
@@ -866,20 +845,16 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
                                     </label>
 
                                     <select
-                                        value={formData.lang}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                lang: e.target.value,
-                                            })
-                                        }
+                                        name="lang"
+                                        value={values.lang}
+                                        onChange={handleChange}
                                         className={`${inputClass} cursor-pointer`}
                                     >
                                         <option value="">Select Language</option>
                                         <option value="hi">Hindi</option>
                                         <option value="en">English</option>
                                     </select>
-
+                                    {errors.lang && <span className="text-sm text-red-400">{errors.lang}</span>}
                                 </div>
 
                                 {/* STATUS */}
@@ -894,13 +869,9 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
                                     </label>
 
                                     <select
-                                        value={formData.pageStatus}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                pageStatus: e.target.value,
-                                            })
-                                        }
+                                        name="pageStatus"
+                                        value={values.pageStatus}
+                                        onChange={handleChange}
                                         className={`${inputClass} cursor-pointer`}
                                     >
                                         {pageStatusList.map((status) => (
@@ -912,7 +883,7 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
                                             </option>
                                         ))}
                                     </select>
-
+                                    {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
                                 </div>
 
                                 {/* PUBLISH DATE */}
@@ -928,16 +899,12 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
 
                                     <input
                                         type="date"
-                                        value={formData.startDate}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                startDate: e.target.value,
-                                            })
-                                        }
+                                        name="startDate"
+                                        value={values.startDate}
+                                        onChange={handleChange}
                                         className={inputClass}
                                     />
-
+                                    {errors.startDate && <span className="text-sm text-red-400">{errors.startDate}</span>}
                                 </div>
 
                                 {/* ARCHIVE DATE */}
@@ -953,16 +920,12 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
 
                                     <input
                                         type="date"
-                                        value={formData.endDate}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                endDate: e.target.value,
-                                            })
-                                        }
+                                        name="endDate"
+                                        value={values.endDate}
+                                        onChange={handleChange}
                                         className={inputClass}
                                     />
-
+                                    {errors.endDate && <span className="text-sm text-red-400">{errors.endDate}</span>}
                                 </div>
 
                                 {/* DESCRIPTION */}
@@ -978,22 +941,13 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
 
                                     <textarea
                                         rows={4}
-                                        value={formData.description}
-                                        onChange={(e) => {
-                                            const value = e.target.value.replace(
-                                                /[^A-Za-z0-9\s.(),]/g,
-                                                ""
-                                            );
-
-                                            setFormData({
-                                                ...formData,
-                                                description: value,
-                                            });
-                                        }}
+                                        name="description"
+                                        value={values.description}
+                                        onChange={handleChange}
                                         placeholder="Write news description..."
                                         className={`${inputClass} resize-none`}
                                     />
-
+                                    {errors.description && <span className="text-sm text-red-400">{errors.description}</span>}
                                 </div>
 
                                 {/* FILE */}
@@ -1014,8 +968,8 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
                                         </div>
 
                                         <p className="mt-4 text-sm font-bold text-slate-700">
-                                            {formData.file
-                                                ? formData.file.name
+                                            {values.file
+                                                ? values.file.name
                                                 : "Click to upload document"}
                                         </p>
 
@@ -1025,32 +979,27 @@ const indexOfFirstItem = indexOfLastItem - pageSize;
 
                                         <input
                                             type="file"
-                                            onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    file: e.target.files[0],
-                                                })
-                                            }
+                                            onChange={(e) =>setFieldValue("file",e.target.files[0])}
                                             className="hidden"
                                         />
-
+                                        {errors.file && <span className="text-sm text-red-400">{errors.file}</span>}
                                     </label>
 
-                                    {formData.file && (
+                                    {values.file && (
 
                                         <div className="mt-3 flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50 p-3">
 
                                             <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-emerald-700">
                                                 <FiCheckCircle size={17} />
                                                 <span className="truncate">
-                                                    {formData.file.name}
+                                                    {values.file.name}
                                                 </span>
                                             </div>
 
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    setFormData((prev) => ({
+                                                    setNews((prev) => ({
                                                         ...prev,
                                                         file: null,
                                                     }))

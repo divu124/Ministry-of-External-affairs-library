@@ -7,11 +7,11 @@ import {
     FaPlus,
 } from "react-icons/fa";
 import { toast } from "react-toastify";
-import adminAPI from "../../api/AdminAPI";
 import { config } from "../../constants";
 import RESTClient from "../../services/RESTClient";
 import { ImageRenderer } from "../../utils/ImageRenderer";
 import { pageStatusList } from "../../utils/constants";
+import { useFormik } from "formik";
 
 const BASE_URL = config.API_BASE_URL.replace(/\/api$/, "/");
 
@@ -34,15 +34,56 @@ const getImageUrl = (url) => {
 
 const Gallery = () => {
     const [galleryData, setGalleryData] = useState({});
-    const [selectedItem, setSelectedItem] = useState(null);
     const [file, setFile] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [showModal, setShowModal] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
     const [isCustomScheme, setIsCustomScheme] = useState(false);
     const [customScheme, setCustomScheme] = useState("");
-    const [isCustomSubSection, setIsCustomSubSection] = useState(false);
-    const [customSubSection, setCustomSubSection] = useState("");
+    const [gallary, setGallery] = useState({
+        id: null,
+        title: "",
+        description: "",
+        scheme: "",
+        contentType: "IMAGE",
+        pageStatus: "LIVE",
+        imageUrl: "",
+    })
 
+    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, setErrors, touched, setFieldValue } = useFormik({
+        initialValues: gallary,
+        validationSchema: null,
+        enableReinitialize: true,
+        onSubmit: async (value, action) => {
+            const finalScheme = (isCustomScheme ? customScheme : value.scheme)?.trim();
+            const formData = new FormData();
+            const payload = {
+                ...value,
+                scheme: finalScheme
+            };
+
+            formData.append("request", new Blob([JSON.stringify(payload)], { type: "application/json" }));
+
+            if (file) {
+                formData.append("file", file);
+            }
+
+            await RESTClient.postFormData("/cms/admin/image", formData)
+                .then(response => {
+                    toast.success(response.data);
+                    action.resetForm();
+                    setShowModal(false);
+                    setFile(null);
+                    fetchGallery();
+                })
+                .catch(error => {
+                    if (error.response.status === 400) {
+                        setErrors(error.response.data);
+                    }
+                    console.log("ERROR: ", error);
+                });
+        }
+    })
     useEffect(() => {
         fetchGallery();
     }, []);
@@ -69,58 +110,16 @@ const Gallery = () => {
         await RESTClient.get("/cms/admin/images")
             .then(response => setGalleryData(response.data))
             .catch(error => console.log("ERROR: ", error));
-        // try {
-        //    const res = await adminAPI.getGalleryImages();
-        //    const grouped = (res || []).reduce((acc, item) => {
-        //         const scheme = item.scheme || "";
-        //         const subSection = item.subSection || "";
-
-        //         if (!acc[scheme]) {
-        //             acc[scheme] = {};
-        //         }
-        //         if (!acc[scheme][subSection]) {
-        //             acc[scheme][subSection] = [];
-        //         }
-
-        //         acc[scheme][subSection].push({
-        //             id: item.id,
-        //             title: item.title || "",
-        //             description: item.description || "",
-        //             scheme: item.scheme || "",
-        //             subSection: item.subSection || "",
-        //             type: item.type || "IMAGE",
-        //             status: item.status || "LIVE",
-        //             imageUrl: item.fileUrl || "",
-        //         });
-
-        //         return acc;
-        //     }, {});
-
-        //     setGalleryData(grouped);
-        // } catch (err) {
-        //     toast.error("Failed to load gallery data");
-        // }
     };
 
     const existingSchemes = Object.keys(galleryData).filter((s) => s && s !== "");
-    const currentScheme = isCustomScheme ? customScheme : selectedItem?.scheme;
-    const existingSubSections =
-        currentScheme && galleryData[currentScheme]
-            ? Object.keys(galleryData[currentScheme]).filter((sub) => sub && sub !== "")
-            : [];
 
     const handleAddNew = () => {
         const defaultScheme = existingSchemes.length > 0 ? existingSchemes[0] : "";
-        const defaultSubs = defaultScheme && galleryData[defaultScheme]
-            ? Object.keys(galleryData[defaultScheme]).filter((s) => s && s !== "")
-            : [];
-
         setIsCustomScheme(existingSchemes.length === 0);
         setCustomScheme("");
-        setIsCustomSubSection(defaultSubs.length === 0);
-        setCustomSubSection("");
-
-        setSelectedItem({
+        setShowModal(true);
+        setGallery({
             id: null,
             title: "",
             description: "",
@@ -139,19 +138,8 @@ const Gallery = () => {
         const schemeExists = existingSchemes.includes(item.scheme);
         setIsCustomScheme(!schemeExists && !!item.scheme);
         setCustomScheme(!schemeExists ? item.scheme : "");
-
-        const subList = item.scheme && galleryData[item.scheme]
-            ? Object.keys(galleryData[item.scheme]).filter((s) => s && s !== "")
-            : [];
-        const subExists = subList.includes(item.subSection);
-        setIsCustomSubSection(!subExists && !!item.subSection);
-        setCustomSubSection(!subExists ? item.subSection : "");
-
-        setSelectedItem({
-            ...item,
-            scheme: item.scheme || "",
-            contentType: item.contentType || "IMAGE",
-        });
+        setGallery(item);
+        setShowModal(true);
         setFile(null);
     };
 
@@ -163,52 +151,6 @@ const Gallery = () => {
                 fetchGallery();
             })
             .catch(error => console.error("ERROR: ", error));
-    };
-
-    const handleSave = async () => {
-        try {
-            if (!selectedItem.title?.trim()) {
-                toast.error("Title is required");
-                return;
-            }
-
-            const finalScheme = (isCustomScheme ? customScheme : selectedItem.scheme)?.trim();
-
-            if (selectedItem.type === "IMAGE") {
-                if (!finalScheme) {
-                    toast.error("Section / Scheme is required");
-                    return;
-                }
-            }
-
-            if (!file && !selectedItem.id && selectedItem.type === "IMAGE") {
-                toast.error("Please select an image file");
-                return;
-            }
-
-            const formData = new FormData();
-            const payload = {
-                id: selectedItem.id,
-                title: selectedItem.title,
-                description: selectedItem.description,
-                scheme: finalScheme,
-                contentType: selectedItem.contentType,
-                pageStatus: selectedItem.pageStatus,
-            };
-            formData.append("request", new Blob([JSON.stringify(payload)], { type: "application/json" }));
-            if (file) {
-                formData.append("file", file);
-            }
-
-            await RESTClient.postFormData("/cms/admin/image", formData)
-                .then(response => toast.success(response.data))
-                .catch(error => console.log("ERROR: ", error));
-            setSelectedItem(null);
-            setFile(null);
-            fetchGallery();
-        } catch (err) {
-            toast.error(err?.response?.data?.message || "Internal Server Error");
-        }
     };
 
     const inputClass =
@@ -472,11 +414,10 @@ const Gallery = () => {
                                                     </div>
 
                                                     <span
-                                                        className={`absolute right-3 top-3 rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-sm ${
-                                                            item.pageStatus === "LIVE"
-                                                                ? "bg-emerald-50 text-emerald-700"
-                                                                : "bg-amber-50 text-amber-700"
-                                                        }`}
+                                                        className={`absolute right-3 top-3 rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-sm ${item.pageStatus === "LIVE"
+                                                            ? "bg-emerald-50 text-emerald-700"
+                                                            : "bg-amber-50 text-amber-700"
+                                                            }`}
                                                     >
                                                         {item.pageStatus || "DRAFT"}
                                                     </span>
@@ -548,7 +489,7 @@ const Gallery = () => {
 
             {/* ADD / EDIT MODAL */}
 
-            {selectedItem && (
+            {showModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
 
                     <div className="gallery-panel gallery-modal w-full max-w-4xl overflow-hidden">
@@ -563,7 +504,7 @@ const Gallery = () => {
                                 </div>
 
                                 <h2 className="text-xl font-bold text-white">
-                                    {selectedItem?.id ? "Edit Gallery" : "Add Gallery"}
+                                    {values?.id ? "Edit Gallery" : "Add Gallery"}
                                 </h2>
 
                                 <p className="mt-1.5 text-xs text-blue-100/80">
@@ -572,7 +513,10 @@ const Gallery = () => {
                             </div>
 
                             <button
-                                onClick={() => setSelectedItem(null)}
+                                onClick={()=>{
+                                    handleReset();
+                                    setShowModal(false);
+                                }}
                                 title="Close form"
                                 className="gallery-btn relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20"
                             >
@@ -599,12 +543,14 @@ const Gallery = () => {
 
                                     <input
                                         type="text"
-                                        value={selectedItem.title}
+                                        name="title"
+                                        value={values.title}
                                         onKeyDown={preventSpecialCharacters}
-                                        onChange={(e) => setSelectedItem({ ...selectedItem, title: e.target.value })}
+                                        onChange={handleChange}
                                         placeholder="Enter gallery title"
                                         className={inputClass}
                                     />
+                                    {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
                                 </div>
 
                                 {/* TYPE */}
@@ -618,18 +564,20 @@ const Gallery = () => {
                                     </label>
 
                                     <select
-                                        value={selectedItem.type}
-                                        onChange={(e) => setSelectedItem({ ...selectedItem, contentType: e.target.value })}
+                                        name="contentType"
+                                        value={values.contentType}
+                                        onChange={handleChange}
                                         className={`${inputClass} cursor-pointer`}
                                     >
                                         <option value="IMAGE">IMAGE</option>
                                         <option value="VIDEO">VIDEO</option>
                                     </select>
+                                    {errors.contentType && <span className="text-sm text-red-400">{errors.contentType}</span>}
                                 </div>
 
                                 {/* MAIN SECTION / SCHEME */}
 
-                                {selectedItem.contentType === "IMAGE" && (
+                                {values.contentType === "IMAGE" && (
                                     <div>
                                         <label className={labelClass}>
                                             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-[#17365d]">
@@ -640,20 +588,17 @@ const Gallery = () => {
                                         </label>
 
                                         <select
-                                            value={isCustomScheme ? "__OTHER__" : selectedItem.scheme}
+                                            value={isCustomScheme ? "__OTHER__" : values.scheme}
                                             onChange={(e) => {
                                                 const val = e.target.value;
                                                 if (val === "__OTHER__") {
                                                     setIsCustomScheme(true);
-                                                    setIsCustomSubSection(true);
-                                                    setSelectedItem({ ...selectedItem, scheme: "", subSection: "" });
                                                 } else {
                                                     setIsCustomScheme(false);
                                                     setCustomScheme("");
                                                     const subList = val && galleryData[val] ? Object.keys(galleryData[val]).filter((s) => s && s !== "") : [];
-                                                    setIsCustomSubSection(subList.length === 0);
-                                                    setSelectedItem({
-                                                        ...selectedItem,
+                                                    setGallery({
+                                                        ...gallary,
                                                         scheme: val,
                                                         subSection: subList.length > 0 ? subList[0] : "",
                                                     });
@@ -681,54 +626,13 @@ const Gallery = () => {
                                                 autoFocus
                                             />
                                         )}
+                                        {errors.scheme && <span className="text-sm text-red-400">{errors.scheme}</span>}
                                     </div>
                                 )}
 
-                                {/* SUB SECTION DROPDOWN + OTHER (MANDATORY) */}
-                                {/* {selectedItem.contentType === "IMAGE" && (
-                                    <div>
-                                        <label className="block mb-2 text-sm font-semibold text-gray-700">Sub Section *</label>
-                                        <select
-                                            value={isCustomSubSection ? "__OTHER__" : selectedItem.subSection}
-                                            onChange={(e) => {
-                                                const val = e.target.value;
-                                                if (val === "__OTHER__") {
-                                                    setIsCustomSubSection(true);
-                                                    setSelectedItem({ ...selectedItem, subSection: "" });
-                                                } else {
-                                                    setIsCustomSubSection(false);
-                                                    setCustomSubSection("");
-                                                    setSelectedItem({ ...selectedItem, subSection: val });
-                                                }
-                                            }}
-                                            className="w-full px-4 py-2.5 transition border border-gray-300 outline-none rounded-2xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
-                                        >
-                                            <option value="">Select Sub Section</option>
-                                            {existingSubSections.map((sub) => (
-                                                <option key={sub} value={sub}>
-                                                    {sub}
-                                                </option>
-                                            ))}
-                                            <option value="__OTHER__">+ Other (Add New SubSection)</option>
-                                        </select>
-
-                                        {isCustomSubSection && (
-                                            <input
-                                                type="text"
-                                                value={customSubSection}
-                                                onKeyDown={preventSpecialCharacters}
-                                                onChange={(e) => setCustomSubSection(e.target.value)}
-                                                placeholder="Enter new subsection name"
-                                                className="w-full px-4 py-2.5 mt-2 transition border border-orange-300 outline-none rounded-2xl bg-orange-50/40 focus:border-orange-500 focus:ring-4 focus:ring-orange-100"
-                                                autoFocus
-                                            />
-                                        )}
-                                    </div>
-                                )} */}
-
                                 {/* STATUS */}
 
-                                <div className={selectedItem.contentType === "VIDEO" ? "md:col-span-2" : ""}>
+                                <div className={values.contentType === "VIDEO" ? "md:col-span-2" : ""}>
                                     <label className={labelClass}>
                                         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-[#17365d]">
                                             ✓
@@ -737,8 +641,9 @@ const Gallery = () => {
                                     </label>
 
                                     <select
-                                        value={selectedItem.pageStatus}
-                                        onChange={(e) => setSelectedItem({ ...selectedItem, pageStatus: e.target.value })}
+                                        name="pageStatus"
+                                        value={values.pageStatus}
+                                        onChange={handleChange}
                                         className={`${inputClass} cursor-pointer`}
                                     >
                                         {pageStatusList.map((status) => (
@@ -747,6 +652,7 @@ const Gallery = () => {
                                             </option>
                                         ))}
                                     </select>
+                                    {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
                                 </div>
 
                                 {/* DESCRIPTION */}
@@ -761,11 +667,13 @@ const Gallery = () => {
 
                                     <textarea
                                         rows="4"
-                                        value={selectedItem.description}
-                                        onChange={(e) => setSelectedItem({ ...selectedItem, description: e.target.value })}
+                                        name="description"
+                                        value={values.description}
+                                        onChange={handleChange}
                                         placeholder="Enter description or video link"
                                         className={`${inputClass} resize-none`}
                                     />
+                                    {errors.description && <span className="text-sm text-red-400">{errors.description}</span>}
                                 </div>
 
                                 {/* FILE UPLOAD */}
@@ -802,7 +710,7 @@ const Gallery = () => {
                                                 const allowedExtensions = [".jpg", ".jpeg", ".png", ".mp4"];
                                                 const fileName = selectedFile.name.toLowerCase();
                                                 const hasValidExtension = allowedExtensions.some((ext) => fileName.endsWith(ext));
-                                                const maxSize = 125 * 1024 * 1024; // 125 MB
+                                                const maxSize = 5 * 1024 * 1024; // 5 MB
 
                                                 if (!hasValidExtension) {
                                                     toast.error("Only JPG, JPEG, PNG and MP4 files are allowed");
@@ -811,7 +719,7 @@ const Gallery = () => {
                                                 }
 
                                                 if (selectedFile.size > maxSize) {
-                                                    toast.error("File size should be less than 125 MB");
+                                                    toast.error("File size should be less than 5 MB");
                                                     e.target.value = "";
                                                     return;
                                                 }
@@ -819,12 +727,13 @@ const Gallery = () => {
                                                 setFile(selectedFile);
                                             }}
                                         />
+                                        {errors.file && <span className="text-sm text-red-400">{errors.file}</span>}
                                     </label>
                                 </div>
 
                                 {/* PREVIEW */}
 
-                                {(file || selectedItem.fileUrl) && (
+                                {(file || values.fileUrl) && (
                                     <div className="md:col-span-2">
                                         <label className={labelClass}>
                                             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-[#17365d]">
@@ -834,15 +743,15 @@ const Gallery = () => {
                                         </label>
 
                                         <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                                            {selectedItem.contentType === "VIDEO" || (file && file.type.startsWith("video/")) ? (
+                                            {values.contentType === "VIDEO" || (file && file.type.startsWith("video/")) ? (
                                                 <video
                                                     controls
                                                     className="h-[350px] w-full rounded-xl object-cover"
-                                                    src={file ? URL.createObjectURL(file) : getImageUrl(selectedItem.imageUrl)}
+                                                    src={file ? URL.createObjectURL(file) : getImageUrl(values.imageUrl)}
                                                 />
                                             ) : (
                                                 <img
-                                                    src={file ? URL.createObjectURL(file) : getImageUrl(selectedItem.imageUrl)}
+                                                    src={file ? URL.createObjectURL(file) : getImageUrl(values.imageUrl)}
                                                     alt="preview"
                                                     className="max-h-[350px] w-full rounded-xl object-contain"
                                                 />
@@ -856,18 +765,22 @@ const Gallery = () => {
 
                             <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row">
                                 <button
-                                    onClick={() => setSelectedItem(null)}
+                                    onClick={()=>{
+                                        handleReset();
+                                        setShowModal(false);
+                                    }}
                                     className="gallery-btn flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-600 hover:border-slate-300 hover:bg-slate-50"
                                 >
                                     Cancel
                                 </button>
 
                                 <button
-                                    onClick={handleSave}
+                                    type="button"
+                                    onClick={handleSubmit}
                                     className="gallery-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#17365d] to-[#285888] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/15"
                                 >
                                     <span>✓</span>
-                                    {selectedItem?.id ? "Update Gallery" : "Save Gallery"}
+                                    {values?.id ? "Update Gallery" : "Save Gallery"}
                                 </button>
                             </div>
                         </div>
@@ -911,13 +824,6 @@ const Gallery = () => {
                     </div>
                 </div>
             )}
-
-            {/* TOAST */}
-            {/* {showToast && (
-                <div className="fixed px-4 py-2 text-white bg-orange-500 shadow-lg top-5 right-5 rounded-xl">
-                    {toastMsg}
-                </div>
-            )} */}
         </div>
     );
 };

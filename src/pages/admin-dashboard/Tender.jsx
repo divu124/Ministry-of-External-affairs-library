@@ -19,21 +19,21 @@ import {
 import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
 import { pageStatusList } from "../../utils/constants";
+import { useFormik } from "formik";
 
 const Tender = () => {
     const [deleteId, setDeleteId] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [showModal, setShowModal] = useState(false);
+    const [tenders, setTenders] = useState([]);
+    const [editId, setEditId] = useState(null);
+    const [showCorrigendumModal, setShowCorrigendumModal] = useState(false);
 
     const [filters, setFilters] = useState({
         title: "",
         publishDate: "",
         archiveDate: "",
     });
-
-    const [showModal, setShowModal] = useState(false);
-    const [tenders, setTenders] = useState([]);
-    const [editId, setEditId] = useState(null);
-    const [showCorrigendumModal, setShowCorrigendumModal] = useState(false);
 
     const [selectedContent, setSelectedContent] = useState({
         id: null,
@@ -46,13 +46,48 @@ const Tender = () => {
         endDate: "",
         file: null,
     });
+    
+    const contentType = "TENDER";
+
+    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, setErrors, setFieldValue } = useFormik({
+        initialValues: selectedContent,
+        validationSchema: null,
+        enableReinitialize: true,
+        onSubmit: async (value, action) => {
+            const formData = new FormData();
+            formData.append("file", value.file);
+            delete value.file;
+            let payload = {
+                ...value,
+                contentType: contentType,
+            };
+            formData.append(
+                "request",
+                new Blob([JSON.stringify(payload)], {
+                    type: "application/json",
+                })
+            );
+
+            await RESTClient.postFormData("/cms/admin/content/tender", formData)
+                .then((response) => {
+                    toast.success(response.data);
+                    setShowModal(false);
+                    fetchTenders();
+                    action.resetForm();
+                })
+                .catch((error) => {
+                    if (error.response.status === 400) {
+                        setErrors(error.response.data);
+                    }
+                    console.error("ERROR: ", error);
+                });
+        }
+    })
 
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(5);
     const [totalPages, setTotalPages] = useState(0);
     const [totalElements, setTotalElements] = useState(0);
-
-    const contentType = "TENDER";
 
     const inputClass =
         "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-700 outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-blue-300 hover:bg-white focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10";
@@ -114,56 +149,11 @@ const Tender = () => {
             .catch((error) => console.error("ERROR: ", error));
     };
 
-    // ================= STATUS =================
-
-    const handleStatusChange = async (item) => {};
-
-    // ================= SUBMIT =================
-
-    const handleSubmit = async () => {
-        const formData = new FormData();
-
-        let payload = {
-            ...selectedContent,
-            contentType: contentType,
-        };
-
-        formData.append("file", selectedContent.file);
-        delete payload.file;
-
-        formData.append(
-            "request",
-            new Blob([JSON.stringify(payload)], {
-                type: "application/json",
-            })
-        );
-
-        await RESTClient.postFormData("/cms/admin/content", formData)
-            .then((response) => {
-                toast.success(response.data);
-                setShowModal(false);
-                fetchTenders();
-            })
-            .catch((error) => console.error("ERROR: ", error));
-    };
-
     // ================= EDIT =================
 
     const handleEdit = (item) => {
         setEditId(item.id);
-
-        setSelectedContent({
-            id: item.id,
-            title: item.title || "",
-            description: item.description || "",
-            isNew: item.isNew || "",
-            contentType: item.contentType,
-            pageStatus: item.pageStatus || "",
-            startDate: item.startDate || "",
-            endDate: item.endDate || "",
-            file: null,
-        });
-
+        setSelectedContent(item);
         setShowModal(true);
     };
 
@@ -520,11 +510,10 @@ const Tender = () => {
                                         ].map((heading, index) => (
                                             <th
                                                 key={heading}
-                                                className={`border-r border-white/10 px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-white last:border-r-0 ${
-                                                    index === 6 || index === 7
-                                                        ? "text-center"
-                                                        : "text-left"
-                                                }`}
+                                                className={`border-r border-white/10 px-4 py-4 text-[11px] font-bold uppercase tracking-wider text-white last:border-r-0 ${index === 6 || index === 7
+                                                    ? "text-center"
+                                                    : "text-left"
+                                                    }`}
                                             >
                                                 {heading}
                                             </th>
@@ -589,22 +578,20 @@ const Tender = () => {
                                                 <td className="px-4 py-4 text-center">
                                                     <span
                                                         onClick={() => handleStatusChange(item)}
-                                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold ${
-                                                            item.pageStatus === "LIVE"
-                                                                ? "bg-emerald-50 text-emerald-700"
-                                                                : item.pageStatus === "DRAFT"
-                                                                    ? "bg-amber-50 text-amber-700"
-                                                                    : "bg-red-50 text-red-700"
-                                                        }`}
+                                                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold ${item.pageStatus === "LIVE"
+                                                            ? "bg-emerald-50 text-emerald-700"
+                                                            : item.pageStatus === "DRAFT"
+                                                                ? "bg-amber-50 text-amber-700"
+                                                                : "bg-red-50 text-red-700"
+                                                            }`}
                                                     >
                                                         <span
-                                                            className={`h-1.5 w-1.5 rounded-full ${
-                                                                item.pageStatus === "LIVE"
-                                                                    ? "bg-emerald-500"
-                                                                    : item.pageStatus === "DRAFT"
-                                                                        ? "bg-amber-500"
-                                                                        : "bg-red-500"
-                                                            }`}
+                                                            className={`h-1.5 w-1.5 rounded-full ${item.pageStatus === "LIVE"
+                                                                ? "bg-emerald-500"
+                                                                : item.pageStatus === "DRAFT"
+                                                                    ? "bg-amber-500"
+                                                                    : "bg-red-500"
+                                                                }`}
                                                         />
                                                         {item.pageStatus || "DRAFT"}
                                                     </span>
@@ -704,11 +691,10 @@ const Tender = () => {
                                         <button
                                             key={i}
                                             onClick={() => setCurrentPage(i + 1)}
-                                            className={`tender-btn rounded-xl px-4 py-2.5 text-xs font-bold ${
-                                                currentPage === i + 1
-                                                    ? "bg-gradient-to-r from-[#17365d] to-[#285888] text-white shadow-md shadow-blue-900/10"
-                                                    : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50"
-                                            }`}
+                                            className={`tender-btn rounded-xl px-4 py-2.5 text-xs font-bold ${currentPage === i + 1
+                                                ? "bg-gradient-to-r from-[#17365d] to-[#285888] text-white shadow-md shadow-blue-900/10"
+                                                : "border border-slate-200 bg-white text-slate-600 hover:bg-blue-50"
+                                                }`}
                                         >
                                             {i + 1}
                                         </button>
@@ -791,19 +777,13 @@ const Tender = () => {
 
                                     <input
                                         type="text"
-                                        value={selectedContent.title}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                title: e.target.value.replace(
-                                                    /[^a-zA-Z0-9\s()]/g,
-                                                    ""
-                                                ),
-                                            })
-                                        }
+                                        name="title"
+                                        value={values.title}
+                                        onChange={handleChange}
                                         placeholder="Enter tender title"
                                         className={inputClass}
                                     />
+                                    {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
                                 </div>
 
                                 {/* IS NEW */}
@@ -817,19 +797,16 @@ const Tender = () => {
                                     </label>
 
                                     <select
-                                        value={selectedContent.isNew}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                isNew: e.target.value,
-                                            })
-                                        }
+                                        name="isNew"
+                                        value={values.isNew}
+                                        onChange={handleChange}
                                         className={`${inputClass} cursor-pointer`}
                                     >
                                         <option value="">--Select--</option>
                                         <option value="1">Yes</option>
                                         <option value="0">No</option>
                                     </select>
+                                    {errors.isNew && <span className="text-sm text-red-400">{errors.isNew}</span>}
                                 </div>
 
                                 {/* STATUS */}
@@ -843,13 +820,9 @@ const Tender = () => {
                                     </label>
 
                                     <select
-                                        value={selectedContent.pageStatus}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                pageStatus: e.target.value,
-                                            })
-                                        }
+                                        name="pageStatus"
+                                        value={values.pageStatus}
+                                        onChange={handleChange}
                                         className={`${inputClass} cursor-pointer`}
                                     >
                                         {pageStatusList.map((status) => (
@@ -861,6 +834,7 @@ const Tender = () => {
                                             </option>
                                         ))}
                                     </select>
+                                    {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
                                 </div>
 
                                 {/* PUBLISH DATE */}
@@ -875,15 +849,12 @@ const Tender = () => {
 
                                     <input
                                         type="date"
-                                        value={selectedContent.startDate}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                startDate: e.target.value,
-                                            })
-                                        }
+                                        name="startDate"
+                                        value={values.startDate}
+                                        onChange={handleChange}
                                         className={inputClass}
                                     />
+                                    {errors.startDate && <span className="text-sm text-red-400">{errors.startDate}</span>}
                                 </div>
 
                                 {/* ARCHIVE DATE */}
@@ -898,15 +869,12 @@ const Tender = () => {
 
                                     <input
                                         type="date"
-                                        value={selectedContent.endDate}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                endDate: e.target.value,
-                                            })
-                                        }
+                                        name="endDate"
+                                        value={values.endDate}
+                                        onChange={handleChange}
                                         className={inputClass}
                                     />
+                                    {errors.endDate && <span className="text-sm text-red-400">{errors.endDate}</span>}
                                 </div>
 
                                 {/* DESCRIPTION */}
@@ -921,19 +889,13 @@ const Tender = () => {
 
                                     <textarea
                                         rows="5"
-                                        value={selectedContent.description}
-                                        onChange={(e) =>
-                                            setSelectedContent({
-                                                ...selectedContent,
-                                                description: e.target.value.replace(
-                                                    /[^a-zA-Z0-9\s.,]/g,
-                                                    ""
-                                                ),
-                                            })
-                                        }
+                                        name="description"
+                                        value={values.description}
+                                        onChange={handleChange}
                                         placeholder="Write description..."
                                         className={`${inputClass} resize-none`}
                                     />
+                                    {errors.description && <span className="text-sm text-red-400">{errors.description}</span>}
                                 </div>
 
                                 {/* FILE */}
@@ -962,12 +924,7 @@ const Tender = () => {
 
                                             <input
                                                 type="file"
-                                                onChange={(e) =>
-                                                    setSelectedContent({
-                                                        ...selectedContent,
-                                                        file: e.target.files[0],
-                                                    })
-                                                }
+                                                onChange={(e) => setFieldValue("file", e.target.files[0])}
                                                 className="mt-4 w-full cursor-pointer text-xs text-slate-500"
                                             />
                                         </div>

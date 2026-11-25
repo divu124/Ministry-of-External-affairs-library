@@ -10,17 +10,54 @@ import { toast } from "react-toastify";
 import RESTClient from "../../services/RESTClient";
 import { ImageRenderer } from "../../utils/ImageRenderer";
 import { pageStatusList } from "../../utils/constants";
+import { useFormik } from "formik";
 
 const Logo = () => {
 
     const [logoData, setLogoData] = useState([]);
-    const [selectedItem, setSelectedItem] = useState(null);
     const [file, setFile] = useState(null);
-
     const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [showModal, setShowModal] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
 
     const [previewUrl, setPreviewUrl] = useState("");
+    const [logo, setLogo] = useState({
+        id: null,
+        title: "",
+        logoUrl: "",
+        pageStatus: "DRAFT",
+        logoPath: ""
+    });
+
+    const {values, handleChange, handleReset, handleSubmit, errors, setErrors, setFieldValue} = useFormik({
+        initialValues: logo,
+        validationSchema: null,
+        enableReinitialize: true,
+        onSubmit: async (value, action)=>{
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append(
+                "request",
+                new Blob(
+                    [JSON.stringify(value)],
+                    { type: "application/json" }
+                )
+            );
+            await RESTClient.postFormData("/cms/admin/logo", formData)
+            .then(response=>{
+                setShowModal(false);
+                toast.success(response.data);
+                action.resetForm();
+                fetchLogos();
+            })
+            .catch(error=>{
+                if (error.response.status===400) {
+                    setErrors(error.response.data);
+                }
+                console.error("ERROR: ", error.response);
+            })
+        }
+    })
 
     useEffect(() => {
         fetchLogos();
@@ -42,14 +79,14 @@ const Logo = () => {
     // ADD NEW
 
     const handleAddNew = () => {
-        setSelectedItem({
+        setLogo({
             id: null,
             title: "",
             logoUrl: "",
-            pageStatus: "LIVE",
+            pageStatus: "DRAFT",
             logoPath: ""
         });
-
+        setShowModal(true);
         setFile(null);
         setPreviewUrl("");
     };
@@ -57,14 +94,8 @@ const Logo = () => {
     // EDIT
 
     const handleEdit = (item) => {
-        setSelectedItem({
-            id: item.id,
-            title: item.title || "",
-            logoUrl: item.logoUrl || "",
-            pageStatus: item.pageStatus || "LIVE",
-            logoPath: item.logoPath || ""
-        });
-
+        setLogo(item);
+        setShowModal(true);
         setFile(null);
         setPreviewUrl("");
     };
@@ -110,67 +141,6 @@ const Logo = () => {
         setPreviewUrl(URL.createObjectURL(selectedFile));
     };
 
-    // SAVE / UPDATE
-
-    const handleSave = async () => {
-        try {
-            if (!selectedItem.title?.trim()) {
-                toast.error("Title is required");
-                return;
-            }
-
-            if (!selectedItem.pageStatus) {
-                toast.error("Please select page status");
-                return;
-            }
-
-            if (!file && !selectedItem.id && !selectedItem.logoPath && !selectedItem.logoUrl) {
-                toast.error("Please select a logo file");
-                return;
-            }
-
-            const formData = new FormData();
-
-            const payload = {
-                id: selectedItem.id,
-                title: selectedItem.title.trim(),
-                logoUrl: selectedItem.logoUrl,
-                pageStatus: selectedItem.pageStatus,
-                logoPath: selectedItem.logoPath
-            };
-
-            formData.append(
-                "request",
-                new Blob(
-                    [JSON.stringify(payload)],
-                    { type: "application/json" }
-                )
-            );
-
-            if (file) {
-                formData.append("file", file);
-            }
-
-            const response = await RESTClient.postFormData(
-                "/cms/admin/logo",
-                formData
-            );
-
-            toast.success(response.data || "Logo saved successfully");
-
-            handleClose();
-            fetchLogos();
-
-        } catch (error) {
-            console.error("ERROR saving logo:", error);
-
-            toast.error(
-                error?.response?.data?.message ||
-                "Failed to save logo"
-            );
-        }
-    };
-
     // DELETE
 
     const handleDelete = async (logoId) => {
@@ -194,12 +164,11 @@ const Logo = () => {
             URL.revokeObjectURL(previewUrl);
         }
 
-        setSelectedItem(null);
+        setShowModal(false);
         setFile(null);
         setPreviewUrl("");
     };
 
-    // UI
 
     return (
         <div className="min-h-screen bg-[#f3f6fb] p-4">
@@ -379,11 +348,10 @@ const Logo = () => {
                                         alt={item.title}
                                     />
 
-                                    <div className={`absolute top-3 right-3 px-3 py-1 text-[11px] font-semibold uppercase rounded-full shadow ${
-                                        item.pageStatus === "LIVE" || item.pageStatus === "PUBLISH"
+                                    <div className={`absolute top-3 right-3 px-3 py-1 text-[11px] font-semibold uppercase rounded-full shadow ${item.pageStatus === "LIVE" || item.pageStatus === "PUBLISH"
                                             ? "bg-emerald-600 text-white"
                                             : "bg-amber-500 text-white"
-                                    }`}>
+                                        }`}>
                                         {item.pageStatus || "DRAFT"}
                                     </div>
 
@@ -459,7 +427,7 @@ const Logo = () => {
 
             {/* ADD / EDIT MODAL */}
 
-            {selectedItem && (
+            {showModal && (
 
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/60 backdrop-blur-sm"
@@ -482,7 +450,7 @@ const Logo = () => {
                                 </div>
 
                                 <h3 className="text-2xl font-bold text-white">
-                                    {selectedItem.id ? "Edit Logo" : "Add Logo"}
+                                    {values.id ? "Edit Logo" : "Add Logo"}
                                 </h3>
 
                                 <p className="mt-1 text-sm text-blue-100/80">
@@ -514,16 +482,13 @@ const Logo = () => {
 
                                     <input
                                         type="text"
-                                        value={selectedItem.title}
-                                        onChange={(e) =>
-                                            setSelectedItem({
-                                                ...selectedItem,
-                                                title: e.target.value
-                                            })
-                                        }
+                                        name="title"
+                                        value={values.title}
+                                        onChange={handleChange}
                                         placeholder="Enter logo title"
                                         className="logo-input w-full px-4 py-3 text-sm transition border border-slate-200 bg-slate-50/70 outline-none rounded-xl"
                                     />
+                                    {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
                                 </div>
 
                                 {/* STATUS */}
@@ -534,13 +499,9 @@ const Logo = () => {
                                     </label>
 
                                     <select
-                                        value={selectedItem.pageStatus}
-                                        onChange={(e) =>
-                                            setSelectedItem({
-                                                ...selectedItem,
-                                                pageStatus: e.target.value
-                                            })
-                                        }
+                                        name="pageStatus"
+                                        value={values.pageStatus}
+                                        onChange={handleChange}
                                         className="logo-input w-full px-4 py-3 text-sm transition border border-slate-200 bg-slate-50/70 outline-none rounded-xl"
                                     >
                                         {pageStatusList.map((status) => (
@@ -549,6 +510,7 @@ const Logo = () => {
                                             </option>
                                         ))}
                                     </select>
+                                    {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
                                 </div>
 
                                 {/* FILE UPLOAD */}
@@ -562,14 +524,15 @@ const Logo = () => {
 
                                         <input
                                             type="file"
-                                            accept=".jpg,.jpeg,.png,.svg,.webp"
+                                            accept=".jpg,.jpeg,.png"
                                             className="w-full text-sm"
                                             onChange={handleFileChange}
                                         />
 
                                         <p className="mt-2 text-xs text-slate-500">
-                                            JPG, JPEG, PNG, SVG and WEBP supported (up to 5 MB)
+                                            JPG, JPEG, PNG supported (up to 5 MB)
                                         </p>
+                                        {errors.file && <span className="text-sm text-red-400">{errors.file}</span>}
 
                                     </div>
                                 </div>
@@ -583,21 +546,18 @@ const Logo = () => {
 
                                     <input
                                         type="text"
-                                        value={selectedItem.logoUrl}
-                                        onChange={(e) =>
-                                            setSelectedItem({
-                                                ...selectedItem,
-                                                logoUrl: e.target.value
-                                            })
-                                        }
+                                        name="logoUrl"
+                                        value={values.logoUrl}
+                                        onChange={handleChange}
                                         placeholder="Enter logo URL (optional)"
                                         className="logo-input w-full px-4 py-3 text-sm transition border border-slate-200 bg-slate-50/70 outline-none rounded-xl"
                                     />
+                                    {errors.logoUrl && <span className="text-sm text-red-400">{errors.logoUrl}</span>}
                                 </div>
 
                                 {/* PREVIEW */}
 
-                                {(file || selectedItem.logoUrl || selectedItem.logoPath) && (
+                                {(file || values.logoUrl || values.logoPath) && (
 
                                     <div className="md:col-span-2">
 
@@ -608,7 +568,7 @@ const Logo = () => {
                                         <div className="flex items-center justify-center min-h-[220px] p-6 overflow-hidden border border-slate-200 rounded-2xl bg-slate-50">
 
                                             <ImageRenderer
-                                                imageUrl={previewUrl || selectedItem.logoUrl || selectedItem.logoPath}
+                                                imageUrl={previewUrl || values.logoUrl || values.logoPath}
                                                 alt="Logo Preview"
                                             />
 
@@ -634,10 +594,10 @@ const Logo = () => {
                             </button>
 
                             <button
-                                onClick={handleSave}
+                                onClick={handleSubmit}
                                 className="logo-btn px-5 py-2.5 text-sm font-semibold text-white transition bg-gradient-to-r from-[#17365d] to-[#285888] rounded-xl hover:shadow-lg"
                             >
-                                {selectedItem.id ? "Update Logo" : "Save Logo"}
+                                {values.id ? "Update Logo" : "Save Logo"}
                             </button>
 
                         </div>

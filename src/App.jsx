@@ -1,3 +1,4 @@
+
 import { Navigate, Route, Routes } from "react-router-dom";
 import AdminDashboardLayout from "./layouts/AdminDashboardLayout";
 
@@ -15,16 +16,30 @@ import Menu from "./pages/admin-dashboard/Menu";
 import AllUser from "./pages/admin-dashboard/AllUser";
 import Role from "./pages/admin-dashboard/Role";
 import Audit from "./pages/admin-dashboard/Audit";
+
+
+// import SLAConfig from "./pages/admin-dashboard/SLAConfig";
+// import AddTrade from "./pages/admin-dashboard/AddTrad
+// e";
+// import AddSchedule from "./pages/admin-dashboard/AddSchedule";
+
+
 import HomeLayout from "./layouts/home/HomeLayout";
 import About1 from "./layouts/home/About1";
 import Logo from "./pages/admin-dashboard/Logo";
+import Login from "./Auth/Login";
 
 const App = () => (
   <Routes>
-    <Route path="/" element={<HomeLayout />} >
-    <Route path="about-us" element={<About1/>}/>
+    {/* Login Page */}
+    <Route path="/login" element={<Login />} />
+
+    {/* Website */}
+    <Route path="/" element={<HomeLayout />}>
+      <Route path="about-us" element={<About1 />} />
     </Route>
 
+    {/* Admin Dashboard */}
     <Route path="/admin-dashboard" element={<AdminDashboardLayout />}>
       <Route index element={<Navigate to="cmsoverview" replace />} />
 
@@ -48,7 +63,11 @@ const App = () => (
       <Route path="audit" element={<Audit />} />
     </Route>
 
-    <Route path="*" element={<Navigate to="/admin-dashboard/cmsoverview" replace />} />
+    {/* Default Route */}
+    <Route
+      path="*"
+      element={<Navigate to="/admin-dashboard/cmsoverview" replace />}
+    />
   </Routes>
 );
 

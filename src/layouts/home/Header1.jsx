@@ -7,6 +7,7 @@ import {
   FiChevronDown,
   FiChevronRight,
   FiMonitor,
+  FiLogIn,
 } from "react-icons/fi";
 
 import { useEffect, useState } from "react";
@@ -450,60 +451,83 @@ function Header1({
             </div>
           </a>
 
-          {/* DESKTOP SEARCH BAR */}
+          {/* DESKTOP SEARCH BAR + LOGIN BUTTON */}
 
-          <form
-            onSubmit={handleSearch}
-            role="search"
-            className={`
-              hidden h-[42px] w-full max-w-[380px]
-              items-center overflow-hidden
-              rounded-md border
-              transition-all duration-200
-              focus-within:ring-2
-              md:flex
-              ${
-                contrastMode
-                  ? "border-yellow-300 bg-black focus-within:ring-yellow-300"
-                  : "border-gray-300 bg-white shadow-sm focus-within:border-[#17365D] focus-within:ring-[#17365D]/10"
-              }
-            `}
-          >
-            <FiSearch
-              className={`ml-3 h-[17px] w-[17px] shrink-0 ${
-                contrastMode ? "text-yellow-300" : "text-gray-500"
-              }`}
-            />
+          <div className="hidden md:flex items-center gap-3">
 
-            <input
-              type="search"
-              value={searchValue}
-              onChange={(event) => setSearchValue(event.target.value)}
-              placeholder="Search pages, documents and PDFs"
-              aria-label="Search the portal"
+            <form
+              onSubmit={handleSearch}
+              role="search"
               className={`
-                h-full min-w-0 flex-1
-                bg-transparent px-3
-                text-[12px] outline-none
+                flex h-[42px] w-full max-w-[380px]
+                items-center overflow-hidden
+                rounded-md border
+                transition-all duration-200
+                focus-within:ring-2
                 ${
                   contrastMode
-                    ? "text-yellow-300 placeholder:text-yellow-300/60"
-                    : "text-gray-700 placeholder:text-gray-400"
+                    ? "border-yellow-300 bg-black focus-within:ring-yellow-300"
+                    : "border-gray-300 bg-white shadow-sm focus-within:border-[#17365D] focus-within:ring-[#17365D]/10"
                 }
               `}
-            />
-
-            <button
-              type="submit"
-              className="h-full shrink-0 px-5 text-[11px] font-bold text-white transition hover:opacity-90"
-              style={{
-                backgroundColor: contrastMode ? "#FFFF00" : primary,
-                color: contrastMode ? "#000000" : "#FFFFFF",
-              }}
             >
-              Search
-            </button>
-          </form>
+              <FiSearch
+                className={`ml-3 h-[17px] w-[17px] shrink-0 ${
+                  contrastMode ? "text-yellow-300" : "text-gray-500"
+                }`}
+              />
+
+              <input
+                type="search"
+                value={searchValue}
+                onChange={(event) => setSearchValue(event.target.value)}
+                placeholder="Search pages, documents and PDFs"
+                aria-label="Search the portal"
+                className={`
+                  h-full min-w-0 flex-1
+                  bg-transparent px-3
+                  text-[12px] outline-none
+                  ${
+                    contrastMode
+                      ? "text-yellow-300 placeholder:text-yellow-300/60"
+                      : "text-gray-700 placeholder:text-gray-400"
+                  }
+                `}
+              />
+
+              <button
+                type="submit"
+                className="h-full shrink-0 px-5 text-[11px] font-bold text-white transition hover:opacity-90"
+                style={{
+                  backgroundColor: contrastMode ? "#FFFF00" : primary,
+                  color: contrastMode ? "#000000" : "#FFFFFF",
+                }}
+              >
+                Search
+              </button>
+            </form>
+
+            {/* LOGIN BUTTON */}
+
+            <a
+              href="/login"
+              className={`
+                flex h-[42px] shrink-0 items-center gap-2
+                rounded-md px-4
+                text-[12px] font-bold whitespace-nowrap
+                transition-all duration-200
+                ${
+                  contrastMode
+                    ? "border border-yellow-300 bg-black text-yellow-300 hover:bg-yellow-300 hover:text-black"
+                    : "bg-[#17365D] text-white hover:bg-[#10294B]"
+                }
+              `}
+            >
+              <FiLogIn size={16} />
+              Login
+            </a>
+
+          </div>
         </div>
 
         {/* MOBILE SEARCH */}

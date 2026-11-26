@@ -7,20 +7,14 @@ import {
     FiImage,
     FiPlus,
     FiX,
-    FiUploadCloud,
     FiGlobe,
-    FiType,
-    FiFileText,
-    FiCheckCircle,
     FiLayers,
-    FiArrowUpRight,
 } from "react-icons/fi";
 
 import { toast } from "react-toastify";
 import RESTClient from "../../services/RESTClient";
 import { ImageRenderer } from "../../utils/ImageRenderer";
-import { pageStatusList } from "../../utils/constants";
-import { useFormik } from "formik";
+import HeroBannerAdmin from "./HeroBannerAdmin";
 
 const HeroBanner = () => {
     const [slides, setSlides] = useState([]);
@@ -29,7 +23,6 @@ const HeroBanner = () => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showViewModal, setShowViewModal] = useState(false);
     const [viewData, setViewData] = useState(null);
-    const [saving, setSaving] = useState(false);
     const [isFormOpen, setIsFormOpen] = useState(false);
 
     const [banner, setBanner] = useState({
@@ -40,45 +33,6 @@ const HeroBanner = () => {
         pageStatus: "DRAFT",
         file: null,
     });
-
-    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, setErrors, setFieldValue } = useFormik({
-        initialValues: banner,
-        validationSchema: null,
-        enableReinitialize: true,
-        onSubmit: async (value, action) => {
-            const payload = new FormData();
-
-            if (value.file) {
-                payload.append("file", value.file);
-            }
-            delete value.file;
-
-            payload.append(
-                "request",
-                new Blob([JSON.stringify(value)], {
-                    type: "application/json",
-                })
-            );
-            await RESTClient.postFormData("/cms/admin/banner", payload)
-                .then(response => {
-                    setSaving(true);
-                    getAllSlides();
-                    action.resetForm();
-                    toast.success(response.data);
-                    setIsFormOpen(false);
-                })
-                .catch(error => {
-                    if (error.response.status === 400) {
-                        setErrors(error.response.data);
-                    }
-                    console.error("ERROR: ", error.response);
-                })
-                .finally(() => {
-                    setSaving(false);
-                })
-        }
-    });
-
 
     // ================= GET =================
 
@@ -119,6 +73,7 @@ const HeroBanner = () => {
     const handleCloseForm = () => {
         resetForm();
         setIsFormOpen(false);
+        getAllSlides();
     };
 
     // ================= DELETE =================
@@ -141,35 +96,6 @@ const HeroBanner = () => {
         }
     };
 
-    // ================= IMAGE UPLOAD =================
-
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
-
-        if (!file) return;
-
-        const allowedTypes = [
-            "image/png",
-            "image/jpeg",
-        ];
-
-        if (!allowedTypes.includes(file.type)) {
-            toast.error("Only PNG, JPG and JPEG images are allowed");
-            e.target.value = "";
-            return;
-        }
-
-        const maxSize = 5 * 1024 * 1024;
-
-        if (file.size > maxSize) {
-            toast.error("File size should be less than 5 MB");
-            e.target.value = "";
-            return;
-        }
-
-        setFieldValue("file",file);
-    };
-
     // ================= EDIT =================
 
     const handleEdit = (item) => {
@@ -188,12 +114,6 @@ const HeroBanner = () => {
     useEffect(() => {
         getAllSlides();
     }, []);
-
-    const inputClass =
-        "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-700 outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-blue-300 hover:bg-white focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10";
-
-    const labelClass =
-        "mb-2.5 flex items-center gap-2 text-[13px] font-bold tracking-wide text-slate-700";
 
     return (
         <div className="hero-page min-h-screen bg-[#f3f6fb] p-4 md:p-6">
@@ -494,7 +414,7 @@ const HeroBanner = () => {
 
                                                 <button
                                                     onClick={() => {
-                                                        setFormData((prev) => ({
+                                                        setBanner((prev) => ({
                                                             ...prev,
                                                             id: item.id,
                                                         }));
@@ -517,239 +437,7 @@ const HeroBanner = () => {
 
             {/* ADD / EDIT FORM MODAL */}
 
-            {isFormOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-                    onClick={handleCloseForm}
-                >
-                    <div
-                        className="hero-panel hero-modal w-full max-w-2xl overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="hero-header flex items-center justify-between px-5 py-5 md:px-6">
-                            <div className="relative z-10">
-                                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-blue-100">
-                                    <FiEdit2 size={14} />
-                                    <span>Banner Details</span>
-                                </div>
-
-                                <h2 className="text-xl font-bold text-white">
-                                    {values.id ? "Edit Hero Banner" : "Add Hero Banner"}
-                                </h2>
-
-                                <p className="mt-1.5 text-xs text-blue-100/80">
-                                    Enter your banner information
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={handleCloseForm}
-                                title="Close form"
-                                className="hero-btn relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20"
-                            >
-                                <FiX size={18} />
-                            </button>
-                        </div>
-
-                        <div className="max-h-[75vh] space-y-5 overflow-y-auto p-5 md:p-6">
-
-                            {/* HEADLINE */}
-
-                            <div>
-                                <label className={labelClass}>
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                        <FiType size={15} />
-                                    </span>
-                                    HEADLINE
-                                    <span className="text-red-500">*</span>
-                                </label>
-
-                                <input
-                                    type="text"
-                                    name="title"
-                                    value={values.title}
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                    placeholder="Enter headline"
-                                    className={inputClass}
-                                />
-                                {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
-                            </div>
-
-                            {/* LANGUAGE */}
-
-                            <div>
-                                <label className={labelClass}>
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                        <FiGlobe size={15} />
-                                    </span>
-                                    LANGUAGE
-                                    <span className="text-red-500">*</span>
-                                </label>
-
-                                <select
-                                    name="lang"
-                                    value={values.lang}
-                                    onChange={handleChange}
-                                    className={`${inputClass} cursor-pointer ${!values.lang ? "text-slate-400" : ""
-                                        }`}
-                                >
-                                    <option value="" disabled>
-                                        Select Language
-                                    </option>
-                                    <option value="hi">Hindi</option>
-                                    <option value="en">English</option>
-                                </select>
-                                {errors.lang && <span className="text-sm text-red-400">{errors.lang}</span>}
-                            </div>
-
-                            {/* SUBTITLE */}
-
-                            <div>
-                                <label className={labelClass}>
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                        <FiFileText size={15} />
-                                    </span>
-                                    SUBTITLE
-                                </label>
-
-                                <textarea
-                                    name="description"
-                                    value={values.description}
-                                    onChange={handleChange}
-                                    rows={4}
-                                    placeholder="Enter subtitle or description..."
-                                    className={`${inputClass} resize-none`}
-                                />
-                                {errors.description && <span className="text-sm text-red-400">{errors.description}</span>}
-                            </div>
-
-                            {/* STATUS */}
-
-                            <div>
-                                <label className={labelClass}>
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                        <FiCheckCircle size={15} />
-                                    </span>
-                                    STATUS
-                                </label>
-
-                                <select
-                                    name="pageStatus"
-                                    value={values.pageStatus}
-                                    onChange={handleChange}
-                                    className={`${inputClass} cursor-pointer`}
-                                >
-                                    {pageStatusList.map((status) => (
-                                        <option key={status.key} value={status.value}>
-                                            {status.value}
-                                        </option>
-                                    ))}
-                                </select>
-                                {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
-                            </div>
-
-                            {/* HERO IMAGE */}
-
-                            <div>
-                                <label className={labelClass}>
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                        <FiImage size={15} />
-                                    </span>
-                                    HERO IMAGE
-                                    {!values.id && (
-                                        <span className="text-red-500">*</span>
-                                    )}
-                                </label>
-
-                                <label className="hero-upload flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 px-5 py-7 text-center">
-                                    <div className="upload-icon flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-2xl text-[#17365d]">
-                                        <FiUploadCloud />
-                                    </div>
-
-                                    <p className="mt-4 text-sm font-bold text-slate-700">
-                                        {values.file
-                                            ? values.file.name
-                                            : "Click to upload image"}
-                                    </p>
-
-                                    <p className="mt-1.5 text-xs text-slate-400">
-                                        PNG, JPG or JPEG · Maximum 5 MB
-                                    </p>
-
-                                    <input
-                                        type="file"
-                                        accept=".png,.jpg,.jpeg"
-                                        onChange={handleFileChange}
-                                        className="hidden"
-                                    />
-                                    {errors.file && <span className="text-sm text-red-400">{errors.file}</span>}
-                                </label>
-
-                                {values.id && !values.file && (
-                                    <p className="mt-2 text-xs text-slate-400">
-                                        Leave empty to keep the existing image.
-                                    </p>
-                                )}
-
-                                {values.file && (
-                                    <div className="mt-3 flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50 p-3">
-                                        <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-emerald-700">
-                                            <FiCheckCircle size={17} />
-                                            <span className="truncate">
-                                                {values.file.name}
-                                            </span>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setBanner((prev) => ({
-                                                    ...prev,
-                                                    file: null,
-                                                }))
-                                            }
-                                            className="ml-2 rounded-lg p-1.5 text-red-500 transition hover:rotate-90 hover:bg-red-100"
-                                        >
-                                            <FiX size={17} />
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-
-                            {/* BUTTONS */}
-
-                            <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row">
-                                <button
-                                    type="button"
-                                    onClick={handleReset}
-                                    className="hero-btn flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-600 hover:border-slate-300 hover:bg-slate-50"
-                                >
-                                    Reset
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={handleSubmit}
-                                    disabled={saving}
-                                    className="hero-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#17365d] to-[#285888] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/15 disabled:opacity-60"
-                                >
-                                    <FiCheckCircle size={17} />
-
-                                    {saving
-                                        ? "Saving..."
-                                        : values.id
-                                            ? "Update"
-                                            : "Save"}
-
-                                    {!saving && <FiArrowUpRight size={16} />}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {isFormOpen && (<HeroBannerAdmin banner={banner} onClose={handleCloseForm} onUpdated={null}/>)}
 
             {/* VIEW MODAL */}
 
@@ -817,7 +505,7 @@ const HeroBanner = () => {
                             </button>
 
                             <button
-                                onClick={() => handleDelete(values.id)}
+                                onClick={() => handleDelete(banner.id)}
                                 className="hero-btn flex-1 rounded-xl bg-red-500 py-3 text-sm font-bold text-white hover:bg-red-600 hover:shadow-lg"
                             >
                                 Delete

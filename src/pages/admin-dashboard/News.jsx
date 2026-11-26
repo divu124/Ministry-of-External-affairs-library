@@ -6,11 +6,8 @@ import {
     FiEye,
     FiPlus,
     FiX,
-    FiUploadCloud,
     FiGlobe,
-    FiType,
     FiFileText,
-    FiCheckCircle,
     FiLayers,
     FiArrowUpRight,
     FiCalendar,
@@ -21,8 +18,7 @@ import {
 
 import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
-import { pageStatusList } from "../../utils/constants";
-import { useFormik } from "formik";
+import NewsForm from "./NewsForm";
 
 const News = () => {
     const [newsList, setNewsList] = useState([]);
@@ -32,7 +28,6 @@ const News = () => {
         archiveDate: "",
     });
 
-    const [active, setActive] = useState(0);
     const [showModal, setShowModal] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -40,7 +35,6 @@ const News = () => {
     const [viewData, setViewData] = useState(null);
 
     const [loading, setLoading] = useState(false);
-    const [saving, setSaving] = useState(false);
 
 
     // PAGINATION
@@ -62,42 +56,6 @@ const News = () => {
         file: null,
         pageStatus: "DRAFT",
     });
-
-    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, touched, setErrors, setFieldValue } = useFormik({
-        initialValues: news,
-        validationSchema: null,
-        enableReinitialize: true,
-        onSubmit: async (value, action) => {
-            const payload = new FormData();
-            payload.append("file", value.file);
-
-            delete value.file;
-
-            payload.append(
-                "request",
-                new Blob([JSON.stringify(value)], {
-                    type: "application/json",
-                })
-            );
-
-            setSaving(true);
-
-            await RESTClient.postFormData("/cms/admin/news", payload)
-                .then((response) => {
-                    toast.success(response.data);
-                    setShowModal(false);
-                    resetForm();
-                    fetchNews();
-                })
-                .catch((error) => {
-                    if (error.response.status === 400) {
-                        setErrors(error.response.data);
-                    }
-                    console.error("ERROR: ", error);
-                })
-                .finally(() => setSaving(false));
-        }
-    })
 
     // ================= FETCH =================
 
@@ -154,8 +112,6 @@ const News = () => {
             file: null,
             pageStatus: "DRAFT",
         });
-
-        setActive(0);
     };
 
     // ================= ADD =================
@@ -168,6 +124,7 @@ const News = () => {
     const handleCloseForm = () => {
         resetForm();
         setShowModal(false);
+        fetchNews();
     };
 
     // ================= DELETE =================
@@ -185,7 +142,6 @@ const News = () => {
     // ================= EDIT =================
 
     const handleEdit = (item) => {
-        setActive(item.id);
         setNews(item);
         setShowModal(true);
     };
@@ -576,7 +532,6 @@ const News = () => {
 
                                                     <button
                                                         onClick={() => {
-                                                            setActive(item.id);
                                                             setDeleteId(item.id);
                                                             setShowDeleteModal(true);
                                                         }}
@@ -738,320 +693,7 @@ const News = () => {
 
             {/* ================= ADD / EDIT MODAL ================= */}
 
-            {showModal && (
-
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-                    onClick={handleCloseForm}
-                >
-
-                    <div
-                        className="hero-panel hero-modal w-full max-w-3xl overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-
-                        {/* HEADER */}
-
-                        <div className="hero-header flex items-center justify-between px-5 py-5 md:px-6">
-
-                            <div className="relative z-10">
-
-                                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-blue-100">
-                                    <FiEdit2 size={14} />
-                                    <span>News Details</span>
-                                </div>
-
-                                <h2 className="text-xl font-bold text-white">
-                                    {active === 0 ? "Add News" : "Edit News"}
-                                </h2>
-
-                                <p className="mt-1.5 text-xs text-blue-100/80">
-                                    Enter your news and announcement information
-                                </p>
-
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={handleCloseForm}
-                                title="Close form"
-                                className="hero-btn relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20"
-                            >
-                                <FiX size={18} />
-                            </button>
-
-                        </div>
-
-                        {/* BODY */}
-
-                        <div className="max-h-[75vh] space-y-5 overflow-y-auto p-5 md:p-6">
-
-                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-                                {/* TITLE */}
-
-                                <div className="md:col-span-2">
-
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiType size={15} />
-                                        </span>
-                                        TITLE
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="title"
-                                        value={values.title}
-                                        onBlur={handleBlur}
-                                        onChange={handleChange}
-                                        placeholder="Enter news title"
-                                        className={inputClass}
-                                    />
-                                    {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
-                                </div>
-
-                                {/* CATEGORY */}
-
-                                <div>
-
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiLayers size={15} />
-                                        </span>
-                                        CATEGORY
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="contentType"
-                                        value={values.contentType}
-                                        onChange={handleChange}
-                                        placeholder="Enter category"
-                                        className={inputClass}
-                                    />
-                                    {errors.contentType && <span className="text-sm text-red-400">{errors.contentType}</span>}
-                                </div>
-
-                                {/* LANGUAGE */}
-
-                                <div>
-
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiGlobe size={15} />
-                                        </span>
-                                        LANGUAGE
-                                    </label>
-
-                                    <select
-                                        name="lang"
-                                        value={values.lang}
-                                        onChange={handleChange}
-                                        className={`${inputClass} cursor-pointer`}
-                                    >
-                                        <option value="">Select Language</option>
-                                        <option value="hi">Hindi</option>
-                                        <option value="en">English</option>
-                                    </select>
-                                    {errors.lang && <span className="text-sm text-red-400">{errors.lang}</span>}
-                                </div>
-
-                                {/* STATUS */}
-
-                                <div>
-
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiCheckCircle size={15} />
-                                        </span>
-                                        STATUS
-                                    </label>
-
-                                    <select
-                                        name="pageStatus"
-                                        value={values.pageStatus}
-                                        onChange={handleChange}
-                                        className={`${inputClass} cursor-pointer`}
-                                    >
-                                        {pageStatusList.map((status) => (
-                                            <option
-                                                key={status.key}
-                                                value={status.value}
-                                            >
-                                                {status.value}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
-                                </div>
-
-                                {/* PUBLISH DATE */}
-
-                                <div>
-
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiCalendar size={15} />
-                                        </span>
-                                        PUBLISH DATE
-                                    </label>
-
-                                    <input
-                                        type="date"
-                                        name="startDate"
-                                        value={values.startDate}
-                                        onChange={handleChange}
-                                        className={inputClass}
-                                    />
-                                    {errors.startDate && <span className="text-sm text-red-400">{errors.startDate}</span>}
-                                </div>
-
-                                {/* ARCHIVE DATE */}
-
-                                <div>
-
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiCalendar size={15} />
-                                        </span>
-                                        ARCHIVE DATE
-                                    </label>
-
-                                    <input
-                                        type="date"
-                                        name="endDate"
-                                        value={values.endDate}
-                                        onChange={handleChange}
-                                        className={inputClass}
-                                    />
-                                    {errors.endDate && <span className="text-sm text-red-400">{errors.endDate}</span>}
-                                </div>
-
-                                {/* DESCRIPTION */}
-
-                                <div className="md:col-span-2">
-
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiFileText size={15} />
-                                        </span>
-                                        DESCRIPTION
-                                    </label>
-
-                                    <textarea
-                                        rows={4}
-                                        name="description"
-                                        value={values.description}
-                                        onChange={handleChange}
-                                        placeholder="Write news description..."
-                                        className={`${inputClass} resize-none`}
-                                    />
-                                    {errors.description && <span className="text-sm text-red-400">{errors.description}</span>}
-                                </div>
-
-                                {/* FILE */}
-
-                                <div className="md:col-span-2">
-
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiUploadCloud size={15} />
-                                        </span>
-                                        UPLOAD DOCUMENT
-                                    </label>
-
-                                    <label className="hero-upload flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 px-5 py-7 text-center">
-
-                                        <div className="upload-icon flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-2xl text-[#17365d]">
-                                            <FiUploadCloud />
-                                        </div>
-
-                                        <p className="mt-4 text-sm font-bold text-slate-700">
-                                            {values.file
-                                                ? values.file.name
-                                                : "Click to upload document"}
-                                        </p>
-
-                                        <p className="mt-1.5 text-xs text-slate-400">
-                                            Select a document to upload
-                                        </p>
-
-                                        <input
-                                            type="file"
-                                            onChange={(e) =>setFieldValue("file",e.target.files[0])}
-                                            className="hidden"
-                                        />
-                                        {errors.file && <span className="text-sm text-red-400">{errors.file}</span>}
-                                    </label>
-
-                                    {values.file && (
-
-                                        <div className="mt-3 flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50 p-3">
-
-                                            <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-emerald-700">
-                                                <FiCheckCircle size={17} />
-                                                <span className="truncate">
-                                                    {values.file.name}
-                                                </span>
-                                            </div>
-
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setNews((prev) => ({
-                                                        ...prev,
-                                                        file: null,
-                                                    }))
-                                                }
-                                                className="ml-2 rounded-lg p-1.5 text-red-500 transition hover:bg-red-100"
-                                            >
-                                                <FiX size={17} />
-                                            </button>
-
-                                        </div>
-                                    )}
-
-                                </div>
-
-                            </div>
-
-                            {/* BUTTONS */}
-
-                            <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row">
-
-                                <button
-                                    type="button"
-                                    onClick={resetForm}
-                                    className="hero-btn flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-600 hover:border-slate-300 hover:bg-slate-50"
-                                >
-                                    Reset
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={handleSubmit}
-                                    disabled={saving}
-                                    className="hero-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#17365d] to-[#285888] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/15 disabled:opacity-60"
-                                >
-                                    <FiCheckCircle size={17} />
-
-                                    {saving
-                                        ? "Saving..."
-                                        : active === 0
-                                            ? "Publish News"
-                                            : "Update News"
-                                    }
-
-                                    {!saving && <FiArrowUpRight size={16} />}
-                                </button>
-
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            )}
+            {showModal && <NewsForm news={news} onClose={handleCloseForm} onUpdate={null}/>}
 
             {/* ================= VIEW MODAL ================= */}
 

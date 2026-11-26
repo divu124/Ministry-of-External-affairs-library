@@ -98,6 +98,7 @@ function Gallery1({
       : 180;
 
     const gap = 20;
+
     const visibleCards = Math.max(
       1,
       Math.floor(container.clientWidth / (cardWidth + gap))
@@ -179,8 +180,8 @@ function Gallery1({
     <section
       id="gallery"
       aria-labelledby="new-arrivals-heading"
-      className={`w-full overflow-hidden border-t px-4 py-12 sm:px-6 md:py-16 lg:px-8 ${
-        contrastMode ? "bg-black" : "bg-[#F5F6F8]"
+      className={`w-full overflow-hidden border-t py-10 md:py-12 ${
+        contrastMode ? "bg-black" : "bg-[#FFFFFF]"
       }`}
       style={{
         fontFamily: "'Noto Sans', sans-serif",
@@ -189,53 +190,74 @@ function Gallery1({
         borderTopStyle: "solid",
       }}
     >
-      <div className="mx-auto max-w-[1300px]">
+      <div className="site-container">
 
         {/* HEADING AND ARROWS */}
 
-        <div
-          className="mb-8 flex items-center justify-between gap-4 border-b pb-5"
-          style={{
-            borderColor: contrastMode ? "#FFFF00" : "#E5E7EB",
-          }}
-        >
-          <h2
-            id="new-arrivals-heading"
-            className="text-2xl font-bold sm:text-3xl md:text-[34px]"
-            style={{
-              color: contrastMode ? "#FFFF00" : primaryDark,
-            }}
-          >
-            New Arrivals
-          </h2>
+        <div className="mb-7 flex items-center justify-between gap-4">
+          <div>
+            <span
+              className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[1.8px]"
+              style={{
+                color: contrastMode ? "#FFFF00" : secondary,
+              }}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{
+                  backgroundColor: contrastMode ? "#FFFF00" : secondary,
+                }}
+              />
+              Library Collection
+            </span>
+
+            <h2
+              id="new-arrivals-heading"
+              className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl"
+              style={{
+                color: contrastMode ? "#FFFF00" : primaryDark,
+              }}
+            >
+              New Arrivals
+            </h2>
+
+            <div
+              className="mt-2 h-1 w-12 rounded-full"
+              style={{
+                backgroundColor: contrastMode ? "#FFFF00" : secondary,
+              }}
+            />
+          </div>
 
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => scrollByCard(-1)}
               aria-label="Scroll to previous books"
-              className="flex h-10 w-10 items-center justify-center rounded-md border transition-all duration-200 hover:-translate-x-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border transition-all duration-200 hover:-translate-x-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
-                borderColor: contrastMode ? "#FFFF00" : "#D1D5DB",
+                borderColor: contrastMode ? "#FFFF00" : "#D5DEE8",
+                backgroundColor: contrastMode ? "#111111" : "#FFFFFF",
                 color: contrastMode ? "#FFFF00" : primary,
                 outlineColor: contrastMode ? "#FFFF00" : primary,
               }}
             >
-              <FiChevronLeft size={22} />
+              <FiChevronLeft size={21} />
             </button>
 
             <button
               type="button"
               onClick={() => scrollByCard(1)}
               aria-label="Scroll to next books"
-              className="flex h-10 w-10 items-center justify-center rounded-md border transition-all duration-200 hover:translate-x-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border transition-all duration-200 hover:translate-x-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
-                borderColor: contrastMode ? "#FFFF00" : "#D1D5DB",
+                borderColor: contrastMode ? "#FFFF00" : "#D5DEE8",
+                backgroundColor: contrastMode ? "#111111" : "#FFFFFF",
                 color: contrastMode ? "#FFFF00" : primary,
                 outlineColor: contrastMode ? "#FFFF00" : primary,
               }}
             >
-              <FiChevronRight size={22} />
+              <FiChevronRight size={21} />
             </button>
           </div>
         </div>
@@ -244,15 +266,15 @@ function Gallery1({
 
         {loading ? (
           <div
-            className="flex gap-5 overflow-hidden"
+            className="flex gap-4 overflow-hidden"
             aria-busy="true"
             aria-label="Loading new arrivals"
           >
             {[1, 2, 3, 4, 5].map((item) => (
               <div
                 key={item}
-                className={`h-[280px] w-[170px] shrink-0 animate-pulse rounded-lg ${
-                  contrastMode ? "bg-gray-900" : "bg-[#E5E7EB]"
+                className={`h-[230px] w-[150px] shrink-0 animate-pulse rounded-xl ${
+                  contrastMode ? "bg-gray-900" : "bg-[#E2E8F0]"
                 }`}
               />
             ))}
@@ -260,7 +282,7 @@ function Gallery1({
         ) : (
           <div
             ref={scrollRef}
-            className="new-arrivals-track flex gap-5 overflow-x-auto pb-4"
+            className="new-arrivals-track flex gap-4 overflow-x-auto pb-3"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => {
               if (!manualScrollRef.current) {
@@ -287,12 +309,16 @@ function Gallery1({
               <a
                 key={`${item.id || item.title || index}-${index}`}
                 href={item.webUrl || "/gallery"}
-                className="arrival-card group w-[155px] shrink-0 rounded-lg bg-white p-2.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:w-[180px] md:w-[195px]"
+                className={`arrival-card group w-[145px] shrink-0 overflow-hidden rounded-xl border p-2.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:w-[165px] md:w-[180px] ${
+                  contrastMode
+                    ? "border-yellow-400 bg-[#111111]"
+                    : "border-[#E2E8F0] bg-white"
+                }`}
                 aria-label={`View ${item.title || "book"}`}
                 tabIndex={index >= bookItems.length ? -1 : 0}
               >
                 <div
-                  className="relative mb-3 aspect-[3/4] overflow-hidden rounded-md"
+                  className="relative mb-3 aspect-[3/4] overflow-hidden rounded-lg"
                   style={{
                     backgroundColor: contrastMode
                       ? "#000000"
@@ -314,7 +340,7 @@ function Gallery1({
                   ) : (
                     <div className="flex h-full flex-col items-center justify-center gap-3 p-4 text-center">
                       <FiBookOpen
-                        className="h-12 w-12"
+                        className="h-10 w-10"
                         style={{
                           color: contrastMode ? "#FFFF00" : "#FFFFFF",
                         }}
@@ -342,7 +368,7 @@ function Gallery1({
 
                   {index < bookItems.length && (
                     <span
-                      className="absolute left-2 top-2 rounded-sm px-2 py-1 text-[9px] font-bold uppercase tracking-wider"
+                      className="absolute left-2 top-2 rounded-md px-2 py-1 text-[9px] font-bold uppercase tracking-wider shadow-sm"
                       style={{
                         backgroundColor: contrastMode
                           ? "#FFFF00"
@@ -355,14 +381,14 @@ function Gallery1({
                   )}
 
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 transition-all duration-300 group-hover:bg-black/20">
-                    <span className="flex h-9 w-9 scale-75 items-center justify-center rounded-full bg-white text-slate-900 opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
+                    <span className="flex h-9 w-9 scale-75 items-center justify-center rounded-full bg-white text-slate-900 opacity-0 shadow-md transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
                       <FiArrowRight />
                     </span>
                   </div>
                 </div>
 
                 <h3
-                  className="line-clamp-2 text-sm font-bold leading-5"
+                  className="line-clamp-2 text-[13px] font-bold leading-5"
                   style={{
                     color: contrastMode ? "#FFFF00" : primaryDark,
                   }}
@@ -371,7 +397,7 @@ function Gallery1({
                 </h3>
 
                 <p
-                  className={`mt-1 text-xs ${
+                  className={`mt-1 line-clamp-1 text-[11px] ${
                     contrastMode ? "text-yellow-100" : "text-slate-500"
                   }`}
                 >
@@ -385,10 +411,10 @@ function Gallery1({
         {/* VIEW ALL */}
 
         {!loading && (
-          <div className="mt-5 flex justify-end">
+          <div className="mt-4 flex justify-end">
             <a
               href="/gallery"
-              className="group inline-flex items-center gap-2 text-sm font-bold transition-all hover:gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+              className="group inline-flex items-center gap-2 text-sm font-bold transition-all duration-200 hover:gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
               style={{
                 color: contrastMode ? "#FFFF00" : primary,
                 outlineColor: contrastMode ? "#FFFF00" : primary,

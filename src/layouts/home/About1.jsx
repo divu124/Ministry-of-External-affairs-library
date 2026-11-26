@@ -58,16 +58,13 @@ function About1({
           : "bg-[#F7F9F7] text-gray-900"
       }`}
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-
+      <div className="site-container">
         {/* ABOUT SECTION */}
 
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
           {/* LEFT CONTENT */}
 
           <div className="relative z-10">
-
             <div className="mb-5 flex items-center gap-3">
               <span
                 className="h-[3px] w-10 rounded-full"
@@ -120,8 +117,8 @@ function About1({
 
             {/* HIGHLIGHTS */}
 
-            {/* <div className="mt-7 grid grid-cols-2 gap-4">
-
+            {/*
+            <div className="mt-7 grid grid-cols-2 gap-4">
               {[
                 "Lorem Ipsum Dolor",
                 "Consectetur Adipiscing",
@@ -138,14 +135,13 @@ function About1({
                       color: contrastMode ? "#ffff00" : primary,
                     }}
                   />
-
                   <span className="text-sm font-medium">
                     {item}
                   </span>
                 </div>
               ))}
-
-            </div> */}
+            </div>
+            */}
 
             {/* READ MORE */}
 
@@ -161,25 +157,22 @@ function About1({
               Read More
               <FiArrowRight aria-hidden="true" />
             </a>
-
           </div>
 
           {/* RIGHT IMAGE SECTION */}
 
           <div className="relative">
-
             <div
-              className="relative overflow-hidden rounded-2xl"
+              className="group relative overflow-hidden rounded-2xl shadow-lg transition-all duration-300 hover:shadow-2xl"
               style={{
                 backgroundColor: contrastMode ? "#111111" : light,
                 border: contrastMode ? "1px solid #ffff00" : "none",
               }}
             >
-
               <img
                 src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1100&q=85"
                 alt="Modern architectural building"
-                className={`h-[340px] w-full object-cover sm:h-[420px] ${
+                className={`h-[340px] w-full object-cover transition-transform duration-700 group-hover:scale-105 sm:h-[420px] ${
                   contrastMode ? "opacity-40" : ""
                 }`}
                 loading="lazy"
@@ -206,7 +199,6 @@ function About1({
               {/* IMAGE CONTENT */}
 
               <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
-
                 <p className="text-xs font-semibold uppercase tracking-widest text-white/80">
                   CONSECTETUR ADIPISCING
                 </p>
@@ -219,15 +211,13 @@ function About1({
                   Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                   Vivamus suscipit tortor eget felis porttitor volutpat.
                 </p>
-
               </div>
-
             </div>
 
             {/* FLOATING INFORMATION CARD */}
 
             <div
-              className="absolute -bottom-6 left-5 right-5 rounded-xl p-4 shadow-xl sm:left-auto sm:right-8 sm:w-[260px]"
+              className="absolute -bottom-6 left-5 right-5 rounded-xl p-4 shadow-xl transition-transform duration-300 hover:-translate-y-1 sm:left-auto sm:right-8 sm:w-[260px]"
               style={{
                 backgroundColor: contrastMode ? "#111111" : "#ffffff",
                 border: contrastMode
@@ -235,9 +225,7 @@ function About1({
                   : "1px solid #E5E7EB",
               }}
             >
-
               <div className="flex items-center gap-3">
-
                 <div
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg"
                   style={{
@@ -266,19 +254,15 @@ function About1({
                     Dolor Sit Amet Consectetur
                   </p>
                 </div>
-
               </div>
-
             </div>
-
           </div>
-
         </div>
 
         {/* FEATURE CARDS */}
 
-        {/* <div className="mt-20 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-
+        {/*
+        <div className="mt-20 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((item) => {
             const Icon = item.icon;
 
@@ -296,9 +280,7 @@ function About1({
                     : `3px solid ${primary}`,
                 }}
               >
-
                 <div className="flex items-center justify-between">
-
                   <div
                     className="flex h-11 w-11 items-center justify-center rounded-lg"
                     style={{
@@ -317,7 +299,6 @@ function About1({
                   >
                     {item.number}
                   </span>
-
                 </div>
 
                 <h3
@@ -336,13 +317,11 @@ function About1({
                 >
                   {item.description}
                 </p>
-
               </div>
             );
           })}
-
-        </div> */}
-
+        </div>
+        */}
       </div>
     </section>
   );

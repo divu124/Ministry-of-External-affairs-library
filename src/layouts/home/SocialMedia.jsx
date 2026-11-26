@@ -10,8 +10,8 @@ function SocialMedia() {
   ];
 
   return (
-    <section className="w-full bg-[#06264B] py-10 px-4 sm:px-6 lg:px-10">
-      <div className="max-w-[1260px] mx-auto">
+    <section className="w-full bg-[#06264B] py-10">
+      <div className="site-container">
 
         {/* Section Heading */}
         <div className="flex items-center gap-3 mb-7 text-white">
@@ -26,8 +26,8 @@ function SocialMedia() {
         </div>
 
         {/* Social Media Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {socialPlatforms.map((platform, index) => (
             <div
               key={index}
@@ -36,24 +36,25 @@ function SocialMedia() {
               <h3 className="text-[#06264B] text-base font-medium mb-4">
                 {platform.name}
               </h3>
+
               <a
                 href={platform.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full overflow-hidden rounded-md bg-gray-100"
+                className="flex flex-1 w-full items-center justify-center overflow-hidden"
               >
                 <img
                   src={platform.image}
                   alt={`${platform.name} updates`}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-center"
+                  className="w-20 h-20 object-contain object-center"
                 />
               </a>
             </div>
           ))}
-
         </div>
+
       </div>
     </section>
   );

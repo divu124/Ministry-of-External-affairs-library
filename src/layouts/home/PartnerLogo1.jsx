@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import {
   FiChevronLeft,
@@ -6,19 +7,16 @@ import {
 
 import translationsData from "../../data/translations";
 import { ImageRenderer } from "../../utils/ImageRenderer";
+
 /*
    TEXT-BADGE FALLBACK
-   Used whenever a logo has no image file yet,
-   or its image fails to load. Renders the
-   partner's name as a clean text badge instead
-   of a broken-image icon.
- */
+*/
 
 function LogoBadge({ name, contrastMode, theme }) {
   return (
     <div
       className="flex h-full w-full items-center justify-center px-2 text-center"
-      aria-label={name || "Partner logo"} 
+      aria-label={name || "Partner logo"}
       role="img"
       style={{
         color: contrastMode
@@ -34,12 +32,13 @@ function LogoBadge({ name, contrastMode, theme }) {
 }
 
 function PartnerLogo1({
-  theme,
+  theme = {},
   logos = [],
   contrastMode = false,
   language = "en",
 }) {
   const t = translationsData?.[language] || translationsData?.en || {};
+
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
 
@@ -50,21 +49,18 @@ function PartnerLogo1({
 
   const [isPaused, setIsPaused] = useState(false);
 
-  /* Tracks which logo ids have a broken/failed image,
-     keyed by id so a fallback badge can replace them */
   const [brokenImageIds, setBrokenImageIds] = useState(
     () => new Set()
   );
 
   const infiniteLogos = [
     ...logos,
-    // ...logos,
     ...logos,
   ];
 
   /*
      MEASURE ONE COMPLETE LOGO SET
-   */
+  */
 
   const measureSetWidth = () => {
     const track = trackRef.current;
@@ -82,14 +78,10 @@ function PartnerLogo1({
     }
 
     const first = firstSet[0];
-    const last =
-      firstSet[firstSet.length - 1];
+    const last = firstSet[firstSet.length - 1];
 
-    const firstRect =
-      first.getBoundingClientRect();
-
-    const lastRect =
-      last.getBoundingClientRect();
+    const firstRect = first.getBoundingClientRect();
+    const lastRect = last.getBoundingClientRect();
 
     setWidthRef.current =
       lastRect.right - firstRect.left;
@@ -97,7 +89,7 @@ function PartnerLogo1({
 
   /*
      UPDATE TRANSFORM
-   */
+  */
 
   const updatePosition = () => {
     const track = trackRef.current;
@@ -112,11 +104,10 @@ function PartnerLogo1({
 
   /*
      INFINITE LOOP
-   */
+  */
 
   const normalizePosition = () => {
-    const setWidth =
-      setWidthRef.current;
+    const setWidth = setWidthRef.current;
 
     if (!setWidth) {
       return;
@@ -135,7 +126,7 @@ function PartnerLogo1({
 
   /*
      AUTO SCROLL
-   */
+  */
 
   useEffect(() => {
     if (logos.length <= 1) {
@@ -144,130 +135,95 @@ function PartnerLogo1({
 
     measureSetWidth();
 
-    const resizeObserver =
-      new ResizeObserver(() => {
-        measureSetWidth();
-        normalizePosition();
-      });
+    const resizeObserver = new ResizeObserver(() => {
+      measureSetWidth();
+      normalizePosition();
+    });
 
     if (trackRef.current) {
-      resizeObserver.observe(
-        trackRef.current
-      );
+      resizeObserver.observe(trackRef.current);
     }
 
     const animate = (timestamp) => {
       if (!lastTimeRef.current) {
-        lastTimeRef.current =
-          timestamp;
+        lastTimeRef.current = timestamp;
       }
 
-      const delta =
-        timestamp -
-        lastTimeRef.current;
-
-      lastTimeRef.current =
-        timestamp;
+      const delta = timestamp - lastTimeRef.current;
+      lastTimeRef.current = timestamp;
 
       if (!isPaused) {
         const speed = 35;
 
-        positionRef.current +=
-          speed * (delta / 1000);
+        positionRef.current += speed * (delta / 1000);
 
         normalizePosition();
       }
 
       animationRef.current =
-        requestAnimationFrame(
-          animate
-        );
+        requestAnimationFrame(animate);
     };
 
     animationRef.current =
-      requestAnimationFrame(
-        animate
-      );
+      requestAnimationFrame(animate);
 
     return () => {
-      if (
-        animationRef.current
-      ) {
-        cancelAnimationFrame(
-          animationRef.current
-        );
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
       }
 
       resizeObserver.disconnect();
-
       lastTimeRef.current = 0;
     };
   }, [isPaused, logos.length]);
 
   /*
      HANDLE WINDOW RESIZE
-   */
+  */
 
   useEffect(() => {
     const handleResize = () => {
       measureSetWidth();
     };
 
-    window.addEventListener(
-      "resize",
-      handleResize
-    );
+    window.addEventListener("resize", handleResize);
 
     return () => {
-      window.removeEventListener(
-        "resize",
-        handleResize
-      );
+      window.removeEventListener("resize", handleResize);
     };
   }, [logos.length]);
 
   /*
      ARROWS
-   */
+  */
 
   const scroll = (direction) => {
     if (!setWidthRef.current) {
       measureSetWidth();
     }
 
-    const track =
-      trackRef.current;
+    const track = trackRef.current;
 
     if (!track || !track.children[0]) {
       return;
     }
 
-    const first =
-      track.children[0];
-
-    const second =
-      track.children[1];
+    const first = track.children[0];
+    const second = track.children[1];
 
     if (!second) {
       return;
     }
 
-    const firstRect =
-      first.getBoundingClientRect();
+    const firstRect = first.getBoundingClientRect();
+    const secondRect = second.getBoundingClientRect();
 
-    const secondRect =
-      second.getBoundingClientRect();
-
-    const cardStep =
-      secondRect.left -
-      firstRect.left;
+    const cardStep = secondRect.left - firstRect.left;
 
     if (direction === "right") {
-      positionRef.current +=
-        cardStep;
+      positionRef.current += cardStep;
     } else {
-      positionRef.current -=
-        cardStep;
+      positionRef.current -= cardStep;
     }
 
     normalizePosition();
@@ -275,7 +231,7 @@ function PartnerLogo1({
 
   /*
      NO LOGOS
-   */
+  */
 
   if (!logos.length) {
     return null;
@@ -283,110 +239,115 @@ function PartnerLogo1({
 
   return (
     <section
-      className={`border-t border-b ${
+      className={`w-full border-y py-7 md:py-8 ${
         contrastMode
-          ? "border-yellow-300"
-          : "border-gray-200"
+          ? "border-yellow-300 bg-black"
+          : "border-gray-200 bg-white"
       }`}
       style={{
-        backgroundColor: contrastMode
-          ? "#000000"
-          : "#FFFFFF",
+        borderTopWidth: "1px",
+        borderBottomWidth: "1px",
       }}
       aria-labelledby="partner-logos-heading"
     >
-      <div className="mx-auto max-w-7xl px-6 py-6">
+      <div className="site-container">
 
         {/* HEADER */}
 
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between gap-4">
 
           <div>
+            <div className="flex items-center gap-2">
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{
+                  backgroundColor: contrastMode
+                    ? "#FFFF00"
+                    : theme?.secondary || "#B86A13",
+                }}
+              />
 
-            <p
-              className="text-xs font-semibold uppercase tracking-[0.18em]"
-              style={{
-                color: contrastMode
-                  ? "#FFFF00"
-                  : theme.primary,
-              }}
-            >
-              {t.logo?.eyebrow || "Our Partners"}
-            </p>
+              <p
+                className="text-[11px] font-bold uppercase tracking-[0.18em]"
+                style={{
+                  color: contrastMode
+                    ? "#FFFF00"
+                    : theme?.primary || "#17365D",
+                }}
+              >
+                {t.logo?.eyebrow || "Our Partners"}
+              </p>
+            </div>
 
             <h2
               id="partner-logos-heading"
-              className="mt-1 text-base font-semibold"
+              className="mt-1.5 text-lg font-bold tracking-tight sm:text-xl"
               style={{
                 color: contrastMode
                   ? "#FFFF00"
-                  : theme.primaryDark,
+                  : theme?.primaryDark || "#10294B",
               }}
             >
               {t.logo?.title || "Partner Organizations"}
             </h2>
 
+            <div
+              className="mt-2 h-1 w-10 rounded-full"
+              style={{
+                backgroundColor: contrastMode
+                  ? "#FFFF00"
+                  : theme?.secondary || "#B86A13",
+              }}
+            />
           </div>
 
           {/* ARROWS */}
 
           <div
-            className="flex items-center gap-2"
+            className="flex shrink-0 items-center gap-2"
             aria-label="Partner logo carousel controls"
           >
-
             <button
               type="button"
-              onClick={() =>
-                scroll("left")
-              }
+              onClick={() => scroll("left")}
               aria-label="Previous partners"
               aria-controls="partner-logo-carousel"
-              className="flex h-8 w-8 items-center justify-center rounded-full border transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border transition-all duration-200 hover:-translate-x-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2"
               style={{
                 borderColor: contrastMode
                   ? "#FFFF00"
-                  : theme.primary,
+                  : "#DCE3EB",
                 color: contrastMode
                   ? "#FFFF00"
-                  : theme.primary,
+                  : theme?.primary || "#17365D",
                 backgroundColor: contrastMode
-                  ? "#000000"
-                  : "#FFFFFF",
+                  ? "#111111"
+                  : "#F8FAFC",
               }}
             >
-              <FiChevronLeft
-                aria-hidden="true"
-                className="h-4 w-4"
-              />
+              <FiChevronLeft className="h-4 w-4" />
             </button>
 
             <button
               type="button"
-              onClick={() =>
-                scroll("right")
-              }
+              onClick={() => scroll("right")}
               aria-label="Next partners"
               aria-controls="partner-logo-carousel"
-              className="flex h-8 w-8 items-center justify-center rounded-full border transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border transition-all duration-200 hover:translate-x-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2"
               style={{
                 borderColor: contrastMode
                   ? "#FFFF00"
-                  : theme.primary,
+                  : "#DCE3EB",
                 color: contrastMode
                   ? "#FFFF00"
-                  : theme.primary,
+                  : theme?.primary || "#17365D",
                 backgroundColor: contrastMode
-                  ? "#000000"
-                  : "#FFFFFF",
+                  ? "#111111"
+                  : "#F8FAFC",
               }}
             >
-              <FiChevronRight
-                aria-hidden="true"
-                className="h-4 w-4"
-              />
+              <FiChevronRight className="h-4 w-4" />
             </button>
-
           </div>
         </div>
 
@@ -400,56 +361,52 @@ function PartnerLogo1({
           aria-label={t.logo?.ariaLabel || "Partner organizations"}
           aria-live="off"
           className="overflow-hidden"
-          onMouseEnter={() =>
-            setIsPaused(true)
-          }
-          onMouseLeave={() =>
-            setIsPaused(false)
-          }
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
         >
 
           {/* TRACK */}
 
           <div
             ref={trackRef}
-            className="flex gap-5"
+            className="flex gap-4"
             style={{
               width: "max-content",
-              transform:
-                "translate3d(0, 0, 0)",
-              willChange:
-                "transform",
+              transform: "translate3d(0, 0, 0)",
+              willChange: "transform",
             }}
           >
+            {infiniteLogos.map((logo, index) => {
+              const isOriginal = index < logos.length;
 
-            {infiniteLogos.map(
-              (logo, index) => {
-                const isOriginal =
-                  index < logos.length;
-
-                return (
-                  <div
-                    key={`${logo.id}-${index}`}
-                    aria-hidden={!isOriginal}
-                    className={`flex h-24 min-w-[210px] shrink-0 items-center justify-center rounded-lg border px-6 shadow-sm ${
-                      contrastMode
-                        ? "border-yellow-300 bg-black"
-                        : "border-gray-200 bg-white"
-                    }`}
-                  >
-                    {logo.logoUrl ? (<ImageRenderer imageUrl={logo.logoUrl} alt={logo.title} key={index}/>
-                    ) : (
-                      <LogoBadge
-                        name={logo.title || t.logo?.title || "Partner"}
-                        contrastMode={contrastMode}
-                        theme={theme}
+              return (
+                <div
+                  key={`${logo.id}-${index}`}
+                  aria-hidden={!isOriginal}
+                  className={`group flex h-[88px] min-w-[175px] shrink-0 items-center justify-center rounded-xl border px-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:min-w-[195px] ${
+                    contrastMode
+                      ? "border-yellow-300 bg-[#111111]"
+                      : "border-[#E2E8F0] bg-white hover:border-[#17365D]/40"
+                  }`}
+                >
+                  {logo.logoUrl && !brokenImageIds.has(logo.id) ? (
+                    <div className="flex h-full w-full items-center justify-center p-2 transition-transform duration-300 group-hover:scale-105">
+                      <ImageRenderer
+                        imageUrl={logo.logoUrl}
+                        alt={logo.title || "Partner logo"}
+                        key={index}
                       />
-                    )}
-                  </div>
-                );
-              }
-            )}
-
+                    </div>
+                  ) : (
+                    <LogoBadge
+                      name={logo.title || t.logo?.title || "Partner"}
+                      contrastMode={contrastMode}
+                      theme={theme}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
 

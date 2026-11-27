@@ -7,7 +7,7 @@ export const ImageRenderer = ({ imageUrl, alt }) => {
     <img
       src={image}
       alt={alt}
-      className="block w-full h-full object-cover object-center"
+      className="block w-full h-auto object-contain"
     />
   );
 };

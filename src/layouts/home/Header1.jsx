@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import translations from "../../data/translations";
 import RESTClient from "../../services/RESTClient";
+import Login from "../../Auth/Login";
 
 function Header1({
   theme = {},
@@ -31,7 +32,7 @@ function Header1({
   const [languageOpen, setLanguageOpen] = useState(false);
   const [menus, setMenus] = useState([]);
   const [searchValue, setSearchValue] = useState("");
-
+  const [showLoginModal, setShowLoginModal] = useState(false);
   const t = translations[language] || translations.en;
 
   const primary = theme?.primary || "#17365D";
@@ -41,17 +42,17 @@ function Header1({
 
   const colors = contrastMode
     ? {
-        background: "#000000",
-        text: "#FFFF00",
-        border: "#FFFF00",
-        accent: "#FFFF00",
-      }
+      background: "#000000",
+      text: "#FFFF00",
+      border: "#FFFF00",
+      accent: "#FFFF00",
+    }
     : {
-        background: "#FFFFFF",
-        text,
-        border: "#E5EAF0",
-        accent: secondary,
-      };
+      background: "#FFFFFF",
+      text,
+      border: "#E5EAF0",
+      accent: secondary,
+    };
 
   // Fetch navigation menus from CMS
   useEffect(() => {
@@ -128,10 +129,9 @@ function Header1({
             transition-all duration-200
             focus:outline-none focus-visible:ring-2
             focus-visible:ring-inset
-            ${
-              contrastMode
-                ? "text-yellow-300 hover:bg-yellow-300 hover:text-black focus-visible:ring-yellow-300"
-                : "text-white hover:bg-white/10 hover:text-white focus-visible:ring-white"
+            ${contrastMode
+              ? "text-yellow-300 hover:bg-yellow-300 hover:text-black focus-visible:ring-yellow-300"
+              : "text-white hover:bg-white/10 hover:text-white focus-visible:ring-white"
             }
           `}
           aria-haspopup={hasChildren ? "true" : undefined}
@@ -165,10 +165,9 @@ function Header1({
               group-hover:block
               group-focus-within:block
               ${level === 0 ? "left-0 top-full" : "left-full top-0"}
-              ${
-                contrastMode
-                  ? "border-yellow-300 bg-black"
-                  : "border-gray-100 bg-white"
+              ${contrastMode
+                ? "border-yellow-300 bg-black"
+                : "border-gray-100 bg-white"
               }
             `}
           >
@@ -202,9 +201,8 @@ function Header1({
           backgroundColor: contrastMode ? "#000000" : primaryDark,
           color: contrastMode ? "#FFFF00" : "#FFFFFF",
         }}
-        className={`border-b ${
-          contrastMode ? "border-yellow-300" : "border-white/10"
-        }`}
+        className={`border-b ${contrastMode ? "border-yellow-300" : "border-white/10"
+          }`}
       >
         <div className="mx-auto flex min-h-[34px] max-w-[1400px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-1.5 lg:px-8">
           {/* GOVERNMENT IDENTITY */}
@@ -290,10 +288,9 @@ function Header1({
               className={`
                 rounded-sm border px-2 py-1
                 font-bold transition-all
-                ${
-                  contrastMode
-                    ? "border-yellow-300 bg-yellow-300 text-black"
-                    : "border-white/40 text-white hover:bg-white hover:text-[#17365D]"
+                ${contrastMode
+                  ? "border-yellow-300 bg-yellow-300 text-black"
+                  : "border-white/40 text-white hover:bg-white hover:text-[#17365D]"
                 }
               `}
             >
@@ -316,10 +313,9 @@ function Header1({
                   border px-3 py-1.5
                   text-[11px] font-bold
                   transition-all duration-200
-                  ${
-                    contrastMode
-                      ? "border-yellow-300 bg-black text-yellow-300 hover:bg-yellow-300 hover:text-black"
-                      : "border-white/40 bg-white/10 text-white hover:bg-white hover:text-[#17365D]"
+                  ${contrastMode
+                    ? "border-yellow-300 bg-black text-yellow-300 hover:bg-yellow-300 hover:text-black"
+                    : "border-white/40 bg-white/10 text-white hover:bg-white hover:text-[#17365D]"
                   }
                 `}
               >
@@ -328,9 +324,8 @@ function Header1({
                 {language === "hi" ? "हिन्दी" : "English"}
 
                 <FiChevronDown
-                  className={`h-3 w-3 transition-transform ${
-                    languageOpen ? "rotate-180" : ""
-                  }`}
+                  className={`h-3 w-3 transition-transform ${languageOpen ? "rotate-180" : ""
+                    }`}
                 />
               </button>
 
@@ -340,21 +335,19 @@ function Header1({
                     absolute right-0 top-full z-[1200]
                     mt-2 w-36 overflow-hidden
                     rounded-md border shadow-xl
-                    ${
-                      contrastMode
-                        ? "border-yellow-300 bg-black"
-                        : "border-gray-200 bg-white"
+                    ${contrastMode
+                      ? "border-yellow-300 bg-black"
+                      : "border-gray-200 bg-white"
                     }
                   `}
                 >
                   <button
                     type="button"
                     onClick={() => handleLanguageChange("en")}
-                    className={`flex w-full items-center justify-between px-4 py-3 text-left text-xs transition ${
-                      contrastMode
-                        ? "text-yellow-300 hover:bg-yellow-300 hover:text-black"
-                        : "text-gray-700 hover:bg-gray-100 hover:text-[#17365D]"
-                    }`}
+                    className={`flex w-full items-center justify-between px-4 py-3 text-left text-xs transition ${contrastMode
+                      ? "text-yellow-300 hover:bg-yellow-300 hover:text-black"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-[#17365D]"
+                      }`}
                   >
                     English
                     {language === "en" && <span>✓</span>}
@@ -363,11 +356,10 @@ function Header1({
                   <button
                     type="button"
                     onClick={() => handleLanguageChange("hi")}
-                    className={`flex w-full items-center justify-between px-4 py-3 text-left text-xs transition ${
-                      contrastMode
-                        ? "text-yellow-300 hover:bg-yellow-300 hover:text-black"
-                        : "text-gray-700 hover:bg-gray-100 hover:text-[#17365D]"
-                    }`}
+                    className={`flex w-full items-center justify-between px-4 py-3 text-left text-xs transition ${contrastMode
+                      ? "text-yellow-300 hover:bg-yellow-300 hover:text-black"
+                      : "text-gray-700 hover:bg-gray-100 hover:text-[#17365D]"
+                      }`}
                   >
                     हिन्दी
                     {language === "hi" && <span>✓</span>}
@@ -382,11 +374,10 @@ function Header1({
       {/* BRANDING SECTION */}
 
       <div
-        className={`border-b ${
-          contrastMode
-            ? "border-yellow-300 bg-black"
-            : "border-gray-200 bg-white"
-        }`}
+        className={`border-b ${contrastMode
+          ? "border-yellow-300 bg-black"
+          : "border-gray-200 bg-white"
+          }`}
       >
         <div className="mx-auto flex min-h-[91px] max-w-[1400px] items-center justify-between gap-5 px-4 py-3 lg:px-8">
           {/* STATIC LOGO AND MINISTRY NAME */}
@@ -413,11 +404,10 @@ function Header1({
             {/* MINISTRY NAME */}
 
             <div
-              className={`min-w-0 border-l-2 pl-3 sm:pl-4 ${
-                contrastMode
-                  ? "border-yellow-300"
-                  : "border-gray-200"
-              }`}
+              className={`min-w-0 border-l-2 pl-3 sm:pl-4 ${contrastMode
+                ? "border-yellow-300"
+                : "border-gray-200"
+                }`}
             >
               <p
                 className="mb-1 text-[10px] font-bold uppercase tracking-[1.1px] sm:text-[11px]"
@@ -440,11 +430,10 @@ function Header1({
               </h1>
 
               <p
-                className={`mt-1 text-[10px] font-medium tracking-wide sm:text-[11px] ${
-                  contrastMode
-                    ? "text-yellow-300"
-                    : "text-gray-500"
-                }`}
+                className={`mt-1 text-[10px] font-medium tracking-wide sm:text-[11px] ${contrastMode
+                  ? "text-yellow-300"
+                  : "text-gray-500"
+                  }`}
               >
                 Government of India
               </p>
@@ -464,17 +453,15 @@ function Header1({
                 rounded-md border
                 transition-all duration-200
                 focus-within:ring-2
-                ${
-                  contrastMode
-                    ? "border-yellow-300 bg-black focus-within:ring-yellow-300"
-                    : "border-gray-300 bg-white shadow-sm focus-within:border-[#17365D] focus-within:ring-[#17365D]/10"
+                ${contrastMode
+                  ? "border-yellow-300 bg-black focus-within:ring-yellow-300"
+                  : "border-gray-300 bg-white shadow-sm focus-within:border-[#17365D] focus-within:ring-[#17365D]/10"
                 }
               `}
             >
               <FiSearch
-                className={`ml-3 h-[17px] w-[17px] shrink-0 ${
-                  contrastMode ? "text-yellow-300" : "text-gray-500"
-                }`}
+                className={`ml-3 h-[17px] w-[17px] shrink-0 ${contrastMode ? "text-yellow-300" : "text-gray-500"
+                  }`}
               />
 
               <input
@@ -487,10 +474,9 @@ function Header1({
                   h-full min-w-0 flex-1
                   bg-transparent px-3
                   text-[12px] outline-none
-                  ${
-                    contrastMode
-                      ? "text-yellow-300 placeholder:text-yellow-300/60"
-                      : "text-gray-700 placeholder:text-gray-400"
+                  ${contrastMode
+                    ? "text-yellow-300 placeholder:text-yellow-300/60"
+                    : "text-gray-700 placeholder:text-gray-400"
                   }
                 `}
               />
@@ -509,23 +495,23 @@ function Header1({
 
             {/* LOGIN BUTTON */}
 
-            <a
-              href="/login"
+            <button
+              type="button"
+              onClick={() => setShowLoginModal(true)}
               className={`
-                flex h-[42px] shrink-0 items-center gap-2
-                rounded-md px-4
-                text-[12px] font-bold whitespace-nowrap
-                transition-all duration-200
-                ${
-                  contrastMode
-                    ? "border border-yellow-300 bg-black text-yellow-300 hover:bg-yellow-300 hover:text-black"
-                    : "bg-[#17365D] text-white hover:bg-[#10294B]"
+    flex h-[42px] shrink-0 items-center gap-2
+    rounded-md px-4
+    text-[12px] font-bold whitespace-nowrap
+    transition-all duration-200
+    ${contrastMode
+                  ? "border border-yellow-300 bg-black text-yellow-300 hover:bg-yellow-300 hover:text-black"
+                  : "bg-[#17365D] text-white hover:bg-[#10294B]"
                 }
-              `}
+  `}
             >
               <FiLogIn size={16} />
               Login
-            </a>
+            </button>
 
           </div>
         </div>
@@ -536,16 +522,14 @@ function Header1({
           <form
             onSubmit={handleSearch}
             role="search"
-            className={`flex h-[40px] overflow-hidden rounded-md border ${
-              contrastMode
-                ? "border-yellow-300 bg-black"
-                : "border-gray-300 bg-white"
-            }`}
+            className={`flex h-[40px] overflow-hidden rounded-md border ${contrastMode
+              ? "border-yellow-300 bg-black"
+              : "border-gray-300 bg-white"
+              }`}
           >
             <FiSearch
-              className={`ml-3 mt-auto mb-auto h-4 w-4 shrink-0 ${
-                contrastMode ? "text-yellow-300" : "text-gray-500"
-              }`}
+              className={`ml-3 mt-auto mb-auto h-4 w-4 shrink-0 ${contrastMode ? "text-yellow-300" : "text-gray-500"
+                }`}
             />
 
             <input
@@ -554,11 +538,10 @@ function Header1({
               onChange={(event) => setSearchValue(event.target.value)}
               placeholder="Search pages, documents and PDFs"
               aria-label="Search the portal"
-              className={`min-w-0 flex-1 bg-transparent px-2 text-xs outline-none ${
-                contrastMode
-                  ? "text-yellow-300 placeholder:text-yellow-300/60"
-                  : "text-gray-700 placeholder:text-gray-400"
-              }`}
+              className={`min-w-0 flex-1 bg-transparent px-2 text-xs outline-none ${contrastMode
+                ? "text-yellow-300 placeholder:text-yellow-300/60"
+                : "text-gray-700 placeholder:text-gray-400"
+                }`}
             />
 
             <button
@@ -581,20 +564,18 @@ function Header1({
         style={{
           backgroundColor: contrastMode ? "#000000" : primary,
         }}
-        className={`relative ${
-          contrastMode
-            ? "border-b border-yellow-300"
-            : "border-b border-black/10 shadow-sm"
-        }`}
+        className={`relative ${contrastMode
+          ? "border-b border-yellow-300"
+          : "border-b border-black/10 shadow-sm"
+          }`}
       >
         <div className="mx-auto max-w-[1400px] px-4 lg:px-8">
           {/* MOBILE NAVIGATION HEADER */}
 
           <div className="flex items-center justify-between py-2.5 md:hidden">
             <span
-              className={`text-[11px] font-bold uppercase tracking-[1.2px] ${
-                contrastMode ? "text-yellow-300" : "text-white"
-              }`}
+              className={`text-[11px] font-bold uppercase tracking-[1.2px] ${contrastMode ? "text-yellow-300" : "text-white"
+                }`}
             >
               Main Navigation
             </span>
@@ -613,10 +594,9 @@ function Header1({
                 flex items-center gap-2 rounded-md
                 border px-3 py-2
                 transition
-                ${
-                  contrastMode
-                    ? "border-yellow-300 text-yellow-300 hover:bg-yellow-300 hover:text-black"
-                    : "border-white/30 text-white hover:bg-white/10"
+                ${contrastMode
+                  ? "border-yellow-300 text-yellow-300 hover:bg-yellow-300 hover:text-black"
+                  : "border-white/30 text-white hover:bg-white/10"
                 }
               `}
             >
@@ -666,9 +646,8 @@ function Header1({
 
           #main-navigation .group > div a {
             color: ${contrastMode ? "#FFFF00" : "#26364A"};
-            border-bottom: 1px solid ${
-              contrastMode ? "#FFFF00" : "#EEF1F5"
-            };
+            border-bottom: 1px solid ${contrastMode ? "#FFFF00" : "#EEF1F5"
+        };
           }
 
           #main-navigation .group > div a:hover {
@@ -679,9 +658,8 @@ function Header1({
 
         @media (max-width: 767px) {
           #main-navigation > div > .group {
-            border-top: 1px solid ${
-              contrastMode ? "#FFFF00" : "rgba(255,255,255,0.15)"
-            };
+            border-top: 1px solid ${contrastMode ? "#FFFF00" : "rgba(255,255,255,0.15)"
+        };
           }
 
           #main-navigation > div > .group > div {
@@ -701,6 +679,29 @@ function Header1({
           }
         }
       `}</style>
+
+      {showLoginModal && (
+        <div
+          className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 p-3 sm:p-5"
+          onClick={() => setShowLoginModal(false)}
+        >
+          <div
+            className="relative max-h-[95vh] w-full max-w-5xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowLoginModal(false)}
+              className="sticky top-3 z-50 float-right mr-3 -mb-10 rounded-full bg-white p-2 text-gray-600 shadow-md hover:bg-gray-100"
+              aria-label="Close login"
+            >
+              <FiX size={22} />
+            </button>
+
+            <Login />
+          </div>
+        </div>
+      )}
     </header>
   );
 }

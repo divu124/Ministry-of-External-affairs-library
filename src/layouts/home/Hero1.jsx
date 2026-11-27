@@ -60,7 +60,8 @@ function Hero1({
     >
       {/* HERO IMAGE SLIDER */}
 
-      <div className="relative w-full h-[200px] sm:h-[220px] lg:h-[600px] overflow-hidden">
+      <div className="relative grid w-full overflow-hidden">
+
 
 
         {slideImages.map((slide, index) => {
@@ -69,13 +70,17 @@ function Hero1({
               ? slide
               : slide.imageUrl || slide.image || slide.bannerImage;
 
+          const isActive = currentSlide === index;
+
           return (
             <div
               key={index}
-              className={`absolute inset-0 w-full h-full transition-opacity duration-700 ${currentSlide === index ? "opacity-100" : "opacity-0"
+              className={`w-full transition-opacity duration-700 ${isActive
+                  ? "relative opacity-100"
+                  : "absolute inset-0 opacity-0 pointer-events-none"
                 }`}
               style={{
-                pointerEvents: currentSlide === index ? "auto" : "none",
+                pointerEvents: isActive ? "auto" : "none",
               }}
             >
               <ImageRenderer
@@ -85,6 +90,8 @@ function Hero1({
             </div>
           );
         })}
+
+
         {/* CONTENT
 
         <div className="relative mx-auto flex h-full w-full max-w-7xl items-center px-4 sm:px-6 lg:px-8">

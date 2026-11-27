@@ -45,3 +45,18 @@ body {
     padding-right: 2rem;
   }
 }
+
+/* image size ratio */
+/* .hero-banner {
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.hero-banner img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+} */

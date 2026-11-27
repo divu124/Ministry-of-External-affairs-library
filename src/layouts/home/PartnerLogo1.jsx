@@ -239,11 +239,10 @@ function PartnerLogo1({
 
   return (
     <section
-      className={`w-full border-y py-7 md:py-8 ${
-        contrastMode
+      className={`w-full border-y py-7 md:py-8 ${contrastMode
           ? "border-yellow-300 bg-black"
           : "border-gray-200 bg-white"
-      }`}
+        }`}
       style={{
         borderTopWidth: "1px",
         borderBottomWidth: "1px",
@@ -383,19 +382,20 @@ function PartnerLogo1({
                 <div
                   key={`${logo.id}-${index}`}
                   aria-hidden={!isOriginal}
-                  className={`group flex h-[88px] min-w-[175px] shrink-0 items-center justify-center rounded-xl border px-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:min-w-[195px] ${
-                    contrastMode
+                  className={`group flex h-[88px] min-w-[175px] shrink-0 items-center justify-center rounded-xl border px-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:min-w-[195px] ${contrastMode
                       ? "border-yellow-300 bg-[#111111]"
                       : "border-[#E2E8F0] bg-white hover:border-[#17365D]/40"
-                  }`}
+                    }`}
                 >
                   {logo.logoUrl && !brokenImageIds.has(logo.id) ? (
-                    <div className="flex h-full w-full items-center justify-center p-2 transition-transform duration-300 group-hover:scale-105">
-                      <ImageRenderer
-                        imageUrl={logo.logoUrl}
-                        alt={logo.title || "Partner logo"}
-                        key={index}
-                      />
+                    <div className="flex h-full w-full items-center justify-center overflow-hidden p-2">
+                      <div className="w-[145px] h-[55px] flex items-center justify-center overflow-hidden">
+                        <ImageRenderer
+                          imageUrl={logo.logoUrl}
+                          alt={logo.title || "Partner logo"}
+                          key={index}
+                        />
+                      </div>
                     </div>
                   ) : (
                     <LogoBadge
@@ -412,6 +412,7 @@ function PartnerLogo1({
 
       </div>
     </section>
+    
   );
 }
 

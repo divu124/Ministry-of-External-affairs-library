@@ -1,11 +1,9 @@
 // src/pages/admin-dashboard/Who.jsx
 
 import { useEffect, useState } from "react";
-import adminAPI from "../../api/AdminAPI";
 import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
-import { pageStatusList } from "../../utils/constants";
-import { useFormik } from "formik";
+import WhoIsWhoForm from "./WhoIsWhoForm";
 
 const Who = () => {
     const [deleteId, setDeleteId] = useState(null);
@@ -16,7 +14,6 @@ const Who = () => {
     const [designationSearch, setDesignationSearch] = useState("");
 
     const [showModal, setShowModal] = useState(false);
-    const [editId, setEditId] = useState(null);
     // PAGINATION
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
@@ -29,31 +26,7 @@ const Who = () => {
         email: "",
         pageStatus: "DRAFT",
     });
-    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, setErrors, setFieldValue } = useFormik({
-        initialValues: formData,
-        validationSchema: null,
-        enableReinitialize: true,
-        onSubmit: async (value, action) => {
-            const payload = new FormData();
-            payload.append("file", value.file);
-            delete value.file;
-            payload.append("request", new Blob([JSON.stringify(value)], { type: "application/json" }));
 
-            await RESTClient.postFormData("/cms/admin/who", payload)
-                .then(response => {
-                    toast.success(response.data);
-                    setShowModal(false);
-                    fetchWhoData();
-                    action.resetForm();
-                })
-                .catch(error => {
-                    if (error.response.status === 400) {
-                        setErrors(error.response.data);
-                    }
-                    console.error("ERROR: ", error);
-                });
-        }
-    })
     // FETCH
     const fetchWhoData = async () => {
         await RESTClient.get("cms/admin/who-is-who")
@@ -112,7 +85,6 @@ const Who = () => {
 
     // EDIT
     const handleEdit = (item) => {
-        setEditId(item.id);
         setFormData(item);
         setShowModal(true);
     };
@@ -127,6 +99,19 @@ const Who = () => {
             })
             .catch(error => console.error("ERROR: ", error));
     };
+
+    const handleClose=()=>{
+        setShowModal(false);
+        setFormData({
+        department: "",
+        name: "",
+        designation: "",
+        contactNo: "",
+        email: "",
+        pageStatus: "DRAFT",
+    });
+    fetchWhoData();
+    }
 
     return (
         <div className="who-page min-h-screen bg-[#f3f6fb] p-4 md:p-6">
@@ -190,7 +175,6 @@ const Who = () => {
                     <button
                         onClick={() => {
                             setShowModal(true);
-                            setEditId(null);
                             setFormData({
                                 department: "",
                                 name: "",
@@ -459,185 +443,7 @@ const Who = () => {
             )}
 
             {/* MODAL */}
-            {showModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-                    <div className="who-panel w-[95%] max-w-2xl overflow-hidden sm:w-full">
-                        <div className="who-header px-5 py-5 md:px-6">
-                            <h3 className="relative z-10 text-xl font-bold text-white sm:text-2xl">
-                                {editId
-                                    ? "Edit Member"
-                                    : "Add Member"}
-                            </h3>
-                        </div>
-
-                        <div className="max-h-[70vh] overflow-y-auto p-5 md:p-6">
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                {/* DEPARTMENT */}
-                                <div>
-                                    <select
-                                        name="department"
-                                        value={values.department}
-                                        onChange={handleChange}
-                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.department
-                                            ? "border-red-500"
-                                            : "border-slate-200 focus:border-[#244b7b]"
-                                            }`}
-                                    >
-                                        <option value="">
-                                            Select Department
-                                        </option>
-
-                                        <option value="Industries Department">
-                                            Industries Department
-                                        </option>
-
-                                        <option value="Factories & Boilers">
-                                            Factories & Boilers
-                                        </option>
-
-                                        <option value="Assistant Directors">
-                                            Assistant Directors
-                                        </option>
-                                    </select>
-
-                                    {errors.department && (
-                                        <p className="mt-1 text-sm text-red-500">
-                                            {errors.department}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* NAME */}
-                                <div>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        placeholder="Name"
-                                        value={values.name}
-                                        onChange={handleChange}
-                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.name
-                                            ? "border-red-500"
-                                            : "border-slate-200 focus:border-[#244b7b]"
-                                            }`}
-                                    />
-
-                                    {errors.name && (
-                                        <p className="mt-1 text-sm text-red-500">
-                                            {errors.name}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* DESIGNATION */}
-                                <div>
-                                    <input
-                                        type="text"
-                                        name="designation"
-                                        placeholder="Designation"
-                                        value={values.designation}
-                                        onChange={handleChange}
-                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.designation
-                                            ? "border-red-500"
-                                            : "border-slate-200 focus:border-[#244b7b]"
-                                            }`}
-                                    />
-
-                                    {errors.designation && (
-                                        <p className="mt-1 text-sm text-red-500">
-                                            {
-                                                errors.designation
-                                            }
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* MOBILE */}
-                                <div>
-                                    <input
-                                        type="text"
-                                        name="contactNo"
-                                        placeholder="Mobile"
-                                        value={values.contactNo}
-                                        onChange={handleChange}
-                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.contactNo
-                                            ? "border-red-500"
-                                            : "border-slate-200 focus:border-[#244b7b]"
-                                            }`}
-                                    />
-
-                                    {errors.contactNo && (
-                                        <p className="mt-1 text-sm text-red-500">
-                                            {errors.contactNo}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* EMAIL */}
-                                <div>
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        placeholder="Email"
-                                        value={values.email}
-                                        onChange={handleChange}
-                                        className={`w-full rounded-xl border bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:bg-white focus:ring-4 focus:ring-blue-900/10 ${errors.email
-                                            ? "border-red-500"
-                                            : "border-slate-200 focus:border-[#244b7b]"
-                                            }`}
-                                    />
-
-                                    {errors.email && (
-                                        <p className="mt-1 text-sm text-red-500">
-                                            {errors.email}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* STATUS */}
-                                <div>
-                                    <select
-                                        name="pageStatus"
-                                        value={formData.pageStatus}
-                                        onChange={handleChange}
-                                        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10"
-                                    >
-                                        {pageStatusList.map((status) => (
-                                            <option key={status.key} value={status.value}>
-                                                {status.value}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {errors.pageStatus && (
-                                        <p className="mt-1 text-sm text-red-500">
-                                            {errors.pageStatus}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* BUTTONS */}
-                        </div>
-                        <div className="flex flex-col justify-end gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:flex-row md:px-6">
-                            <button
-                                onClick={() =>
-                                    setShowModal(false)
-                                }
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 sm:w-auto"
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={handleSubmit}
-                                className="w-full rounded-xl bg-[#244b7b] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#17365d] sm:w-auto"
-                            >
-                                Submit
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {showModal && <WhoIsWhoForm who={formData} onClose={handleClose}/>}
         </div>
     );
 };

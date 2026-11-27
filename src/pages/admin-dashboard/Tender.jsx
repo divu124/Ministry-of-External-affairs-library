@@ -20,13 +20,13 @@ import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
 import { pageStatusList } from "../../utils/constants";
 import { useFormik } from "formik";
+import TenderForm from "./TenderForm";
 
 const Tender = () => {
     const [deleteId, setDeleteId] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [tenders, setTenders] = useState([]);
-    const [editId, setEditId] = useState(null);
     const [showCorrigendumModal, setShowCorrigendumModal] = useState(false);
 
     const [filters, setFilters] = useState({
@@ -46,43 +46,8 @@ const Tender = () => {
         endDate: "",
         file: null,
     });
-    
-    const contentType = "TENDER";
 
-    const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, setErrors, setFieldValue } = useFormik({
-        initialValues: selectedContent,
-        validationSchema: null,
-        enableReinitialize: true,
-        onSubmit: async (value, action) => {
-            const formData = new FormData();
-            formData.append("file", value.file);
-            delete value.file;
-            let payload = {
-                ...value,
-                contentType: contentType,
-            };
-            formData.append(
-                "request",
-                new Blob([JSON.stringify(payload)], {
-                    type: "application/json",
-                })
-            );
-
-            await RESTClient.postFormData("/cms/admin/content/tender", formData)
-                .then((response) => {
-                    toast.success(response.data);
-                    setShowModal(false);
-                    fetchTenders();
-                    action.resetForm();
-                })
-                .catch((error) => {
-                    if (error.response.status === 400) {
-                        setErrors(error.response.data);
-                    }
-                    console.error("ERROR: ", error);
-                });
-        }
-    })
+    const contentType = "Tender";
 
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(5);
@@ -152,7 +117,6 @@ const Tender = () => {
     // ================= EDIT =================
 
     const handleEdit = (item) => {
-        setEditId(item.id);
         setSelectedContent(item);
         setShowModal(true);
     };
@@ -219,6 +183,22 @@ const Tender = () => {
             alert("Unable to submit corrigendum.");
         }
     };
+
+    const handleClose = () => {
+        setSelectedContent({
+            id: null,
+            title: "",
+            description: "",
+            isNew: "",
+            contentType: "",
+            pageStatus: "",
+            startDate: "",
+            endDate: "",
+            file: null,
+        })
+        setShowModal(false);
+        fetchTenders();
+    }
 
     // ================= RESET FILTERS =================
 
@@ -364,8 +344,6 @@ const Tender = () => {
 
                     <button
                         onClick={() => {
-                            setEditId(null);
-
                             setSelectedContent({
                                 id: null,
                                 title: "",
@@ -717,252 +695,7 @@ const Tender = () => {
 
             {/* ADD / EDIT MODAL */}
 
-            {showModal && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-                    onClick={() => {
-                        setShowModal(false);
-                        setEditId(null);
-                    }}
-                >
-                    <div
-                        className="tender-panel tender-modal w-full max-w-3xl overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-
-                        {/* HEADER */}
-
-                        <div className="tender-header flex items-center justify-between px-5 py-5 md:px-6">
-                            <div className="relative z-10">
-                                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-blue-100">
-                                    <FiEdit2 size={14} />
-                                    <span>Tender Details</span>
-                                </div>
-
-                                <h2 className="text-xl font-bold text-white">
-                                    {editId ? "Edit Tender" : "Add Tender"}
-                                </h2>
-
-                                <p className="mt-1.5 text-xs text-blue-100/80">
-                                    Fill in the tender information
-                                </p>
-                            </div>
-
-                            <button
-                                onClick={() => {
-                                    setShowModal(false);
-                                    setEditId(null);
-                                }}
-                                className="tender-btn relative z-10 flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20"
-                            >
-                                <FiX size={18} />
-                            </button>
-                        </div>
-
-                        {/* BODY */}
-
-                        <div className="max-h-[75vh] space-y-5 overflow-y-auto p-5 md:p-6">
-
-                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-
-                                {/* TITLE */}
-
-                                <div className="md:col-span-2">
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiFileText size={15} />
-                                        </span>
-                                        TITLE
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="title"
-                                        value={values.title}
-                                        onChange={handleChange}
-                                        placeholder="Enter tender title"
-                                        className={inputClass}
-                                    />
-                                    {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
-                                </div>
-
-                                {/* IS NEW */}
-
-                                <div>
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiCheckCircle size={15} />
-                                        </span>
-                                        IS NEW
-                                    </label>
-
-                                    <select
-                                        name="isNew"
-                                        value={values.isNew}
-                                        onChange={handleChange}
-                                        className={`${inputClass} cursor-pointer`}
-                                    >
-                                        <option value="">--Select--</option>
-                                        <option value="1">Yes</option>
-                                        <option value="0">No</option>
-                                    </select>
-                                    {errors.isNew && <span className="text-sm text-red-400">{errors.isNew}</span>}
-                                </div>
-
-                                {/* STATUS */}
-
-                                <div>
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiCheckCircle size={15} />
-                                        </span>
-                                        STATUS
-                                    </label>
-
-                                    <select
-                                        name="pageStatus"
-                                        value={values.pageStatus}
-                                        onChange={handleChange}
-                                        className={`${inputClass} cursor-pointer`}
-                                    >
-                                        {pageStatusList.map((status) => (
-                                            <option
-                                                key={status.key}
-                                                value={status.value}
-                                            >
-                                                {status.value}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
-                                </div>
-
-                                {/* PUBLISH DATE */}
-
-                                <div>
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiCalendar size={15} />
-                                        </span>
-                                        PUBLISH DATE
-                                    </label>
-
-                                    <input
-                                        type="date"
-                                        name="startDate"
-                                        value={values.startDate}
-                                        onChange={handleChange}
-                                        className={inputClass}
-                                    />
-                                    {errors.startDate && <span className="text-sm text-red-400">{errors.startDate}</span>}
-                                </div>
-
-                                {/* ARCHIVE DATE */}
-
-                                <div>
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiCalendar size={15} />
-                                        </span>
-                                        ARCHIVE DATE
-                                    </label>
-
-                                    <input
-                                        type="date"
-                                        name="endDate"
-                                        value={values.endDate}
-                                        onChange={handleChange}
-                                        className={inputClass}
-                                    />
-                                    {errors.endDate && <span className="text-sm text-red-400">{errors.endDate}</span>}
-                                </div>
-
-                                {/* DESCRIPTION */}
-
-                                <div className="md:col-span-2">
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiFileText size={15} />
-                                        </span>
-                                        DESCRIPTION
-                                    </label>
-
-                                    <textarea
-                                        rows="5"
-                                        name="description"
-                                        value={values.description}
-                                        onChange={handleChange}
-                                        placeholder="Write description..."
-                                        className={`${inputClass} resize-none`}
-                                    />
-                                    {errors.description && <span className="text-sm text-red-400">{errors.description}</span>}
-                                </div>
-
-                                {/* FILE */}
-
-                                <div className="md:col-span-2">
-                                    <label className={labelClass}>
-                                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                                            <FiUploadCloud size={15} />
-                                        </span>
-                                        UPLOAD FILE
-                                    </label>
-
-                                    <div className="tender-upload rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 px-5 py-7">
-                                        <div className="flex flex-col items-center justify-center text-center">
-                                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-2xl text-[#17365d]">
-                                                <FiUploadCloud />
-                                            </div>
-
-                                            <p className="mt-4 text-sm font-bold text-slate-700">
-                                                Click to upload file
-                                            </p>
-
-                                            <p className="mt-1.5 text-xs text-slate-400">
-                                                Select your tender document
-                                            </p>
-
-                                            <input
-                                                type="file"
-                                                onChange={(e) => setFieldValue("file", e.target.files[0])}
-                                                className="mt-4 w-full cursor-pointer text-xs text-slate-500"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            {/* FOOTER BUTTONS */}
-
-                            <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row">
-
-                                <button
-                                    onClick={() => {
-                                        setShowModal(false);
-                                        setEditId(null);
-                                    }}
-                                    className="tender-btn flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-bold text-slate-600 hover:border-slate-300 hover:bg-slate-50"
-                                >
-                                    Cancel
-                                </button>
-
-                                <button
-                                    onClick={handleSubmit}
-                                    className="tender-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#17365d] to-[#285888] px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-900/15"
-                                >
-                                    <FiCheckCircle size={17} />
-
-                                    {editId ? "Update Tender" : "Publish Tender"}
-
-                                    <FiArrowUpRight size={16} />
-                                </button>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+            {showModal && <TenderForm tender={selectedContent} onClose={handleClose} contentType={contentType} />}
 
             {/* CORRIGENDUM MODAL */}
 

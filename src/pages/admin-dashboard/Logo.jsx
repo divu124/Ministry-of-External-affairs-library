@@ -9,18 +9,14 @@ import {
 import { toast } from "react-toastify";
 import RESTClient from "../../services/RESTClient";
 import { ImageRenderer } from "../../utils/ImageRenderer";
-import { pageStatusList } from "../../utils/constants";
-import { useFormik } from "formik";
+import LogoForm from "./LogoForm";
 
 const Logo = () => {
 
     const [logoData, setLogoData] = useState([]);
-    const [file, setFile] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
-
-    const [previewUrl, setPreviewUrl] = useState("");
     const [logo, setLogo] = useState({
         id: null,
         title: "",
@@ -28,36 +24,6 @@ const Logo = () => {
         pageStatus: "DRAFT",
         logoPath: ""
     });
-
-    const {values, handleChange, handleReset, handleSubmit, errors, setErrors, setFieldValue} = useFormik({
-        initialValues: logo,
-        validationSchema: null,
-        enableReinitialize: true,
-        onSubmit: async (value, action)=>{
-            const formData = new FormData();
-            formData.append("file", file);
-            formData.append(
-                "request",
-                new Blob(
-                    [JSON.stringify(value)],
-                    { type: "application/json" }
-                )
-            );
-            await RESTClient.postFormData("/cms/admin/logo", formData)
-            .then(response=>{
-                setShowModal(false);
-                toast.success(response.data);
-                action.resetForm();
-                fetchLogos();
-            })
-            .catch(error=>{
-                if (error.response.status===400) {
-                    setErrors(error.response.data);
-                }
-                console.error("ERROR: ", error.response);
-            })
-        }
-    })
 
     useEffect(() => {
         fetchLogos();
@@ -87,8 +53,6 @@ const Logo = () => {
             logoPath: ""
         });
         setShowModal(true);
-        setFile(null);
-        setPreviewUrl("");
     };
 
     // EDIT
@@ -96,49 +60,6 @@ const Logo = () => {
     const handleEdit = (item) => {
         setLogo(item);
         setShowModal(true);
-        setFile(null);
-        setPreviewUrl("");
-    };
-
-    // FILE SELECTION
-
-    const handleFileChange = (e) => {
-        const selectedFile = e.target.files[0];
-
-        if (!selectedFile) return;
-
-        const allowedExtensions = [
-            ".jpg",
-            ".jpeg",
-            ".png",
-        ];
-
-        const fileName = selectedFile.name.toLowerCase();
-
-        const hasValidExtension = allowedExtensions.some(
-            (ext) => fileName.endsWith(ext)
-        );
-
-        const maxSize = 5 * 1024 * 1024;
-
-        if (!hasValidExtension) {
-            toast.error("Only JPG, JPEG and PNG files are allowed");
-            e.target.value = "";
-            return;
-        }
-
-        if (selectedFile.size > maxSize) {
-            toast.error("Logo size should be less than 5 MB");
-            e.target.value = "";
-            return;
-        }
-
-        if (previewUrl) {
-            URL.revokeObjectURL(previewUrl);
-        }
-
-        setFile(selectedFile);
-        setPreviewUrl(URL.createObjectURL(selectedFile));
     };
 
     // DELETE
@@ -160,13 +81,15 @@ const Logo = () => {
     // CLOSE MODAL
 
     const handleClose = () => {
-        if (previewUrl) {
-            URL.revokeObjectURL(previewUrl);
-        }
-
+        setLogo({
+            id: null,
+            title: "",
+            logoUrl: "",
+            pageStatus: "",
+            logoPath: ""
+        })
         setShowModal(false);
-        setFile(null);
-        setPreviewUrl("");
+        fetchLogos();
     };
 
 
@@ -344,7 +267,7 @@ const Logo = () => {
                                 <div className="relative flex items-center justify-center w-full h-[220px] p-6 overflow-hidden bg-slate-50">
 
                                     <ImageRenderer
-                                        imageUrl={item.logoUrl}
+                                        imageUrl={item.logoPath}
                                         alt={item.title}
                                     />
 
@@ -427,186 +350,7 @@ const Logo = () => {
 
             {/* ADD / EDIT MODAL */}
 
-            {showModal && (
-
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-950/60 backdrop-blur-sm"
-                    onClick={handleClose}
-                >
-
-                    <div
-                        className="logo-modal relative w-full max-w-3xl overflow-hidden bg-white shadow-2xl rounded-2xl"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-
-                        {/* HEADER */}
-
-                        <div className="logo-header flex items-center justify-between px-5 py-4 md:px-6">
-
-                            <div className="relative z-10">
-                                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-blue-100">
-                                    <FaEdit />
-                                    <span>Logo Details</span>
-                                </div>
-
-                                <h3 className="text-2xl font-bold text-white">
-                                    {values.id ? "Edit Logo" : "Add Logo"}
-                                </h3>
-
-                                <p className="mt-1 text-sm text-blue-100/80">
-                                    Configure website logo details
-                                </p>
-                            </div>
-
-                            <button
-                                onClick={handleClose}
-                                className="logo-btn relative z-10 flex items-center justify-center text-2xl text-white transition-all border border-white/20 rounded-xl w-10 h-10 hover:bg-white/20"
-                            >
-                                ×
-                            </button>
-
-                        </div>
-
-                        {/* BODY */}
-
-                        <div className="max-h-[75vh] overflow-y-auto px-5 py-5 bg-white md:px-6">
-
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-
-                                {/* TITLE */}
-
-                                <div>
-                                    <label className="block mb-2 text-sm font-semibold text-slate-700">
-                                        Title *
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="title"
-                                        value={values.title}
-                                        onChange={handleChange}
-                                        placeholder="Enter logo title"
-                                        className="logo-input w-full px-4 py-3 text-sm transition border border-slate-200 bg-slate-50/70 outline-none rounded-xl"
-                                    />
-                                    {errors.title && <span className="text-sm text-red-400">{errors.title}</span>}
-                                </div>
-
-                                {/* STATUS */}
-
-                                <div>
-                                    <label className="block mb-2 text-sm font-semibold text-slate-700">
-                                        Page Status *
-                                    </label>
-
-                                    <select
-                                        name="pageStatus"
-                                        value={values.pageStatus}
-                                        onChange={handleChange}
-                                        className="logo-input w-full px-4 py-3 text-sm transition border border-slate-200 bg-slate-50/70 outline-none rounded-xl"
-                                    >
-                                        {pageStatusList.map((status) => (
-                                            <option key={status.key} value={status.value}>
-                                                {status.value}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {errors.pageStatus && <span className="text-sm text-red-400">{errors.pageStatus}</span>}
-                                </div>
-
-                                {/* FILE UPLOAD */}
-
-                                <div>
-                                    <label className="block mb-2 text-sm font-semibold text-slate-700">
-                                        Upload Logo
-                                    </label>
-
-                                    <div className="logo-upload p-4 border-2 border-blue-200 border-dashed rounded-xl bg-blue-50/40">
-
-                                        <input
-                                            type="file"
-                                            accept=".jpg,.jpeg,.png"
-                                            className="w-full text-sm"
-                                            onChange={handleFileChange}
-                                        />
-
-                                        <p className="mt-2 text-xs text-slate-500">
-                                            JPG, JPEG, PNG supported (up to 5 MB)
-                                        </p>
-                                        {errors.file && <span className="text-sm text-red-400">{errors.file}</span>}
-
-                                    </div>
-                                </div>
-
-                                {/* LOGO URL */}
-
-                                <div>
-                                    <label className="block mb-2 text-sm font-semibold text-slate-700">
-                                        Logo URL
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="logoUrl"
-                                        value={values.logoUrl}
-                                        onChange={handleChange}
-                                        placeholder="Enter logo URL (optional)"
-                                        className="logo-input w-full px-4 py-3 text-sm transition border border-slate-200 bg-slate-50/70 outline-none rounded-xl"
-                                    />
-                                    {errors.logoUrl && <span className="text-sm text-red-400">{errors.logoUrl}</span>}
-                                </div>
-
-                                {/* PREVIEW */}
-
-                                {(file || values.logoUrl || values.logoPath) && (
-
-                                    <div className="md:col-span-2">
-
-                                        <label className="block mb-3 text-sm font-semibold text-slate-700">
-                                            Logo Preview
-                                        </label>
-
-                                        <div className="flex items-center justify-center min-h-[220px] p-6 overflow-hidden border border-slate-200 rounded-2xl bg-slate-50">
-
-                                            <ImageRenderer
-                                                imageUrl={previewUrl || values.logoUrl || values.logoPath}
-                                                alt="Logo Preview"
-                                            />
-
-                                        </div>
-
-                                    </div>
-
-                                )}
-
-                            </div>
-
-                        </div>
-
-                        {/* FOOTER */}
-
-                        <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-slate-100 bg-slate-50 md:px-6">
-
-                            <button
-                                onClick={handleClose}
-                                className="logo-btn px-5 py-2.5 text-sm font-semibold transition border border-slate-300 rounded-xl text-slate-600 hover:bg-slate-100"
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                onClick={handleSubmit}
-                                className="logo-btn px-5 py-2.5 text-sm font-semibold text-white transition bg-gradient-to-r from-[#17365d] to-[#285888] rounded-xl hover:shadow-lg"
-                            >
-                                {values.id ? "Update Logo" : "Save Logo"}
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            )}
+            {showModal && <LogoForm logo={logo} onClose={handleClose}/>}
 
             {/* DELETE MODAL */}
 

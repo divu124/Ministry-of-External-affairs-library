@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { pageStatusList } from "../../utils/constants";
 import { useFormik } from "formik";
 import PolicyForm from "./PolicyForm";
+import { useAuth } from "../../context/authContext";
 
 const Policy = () => {
     const [deleteId, setDeleteId] = useState(null);
@@ -17,6 +18,7 @@ const Policy = () => {
     const [showModal, setShowModal] = useState(false);
     const [tenders, setTenders] = useState([]);
     const [editId, setEditId] = useState(null);
+    const{isContentManager, isAdmin} = useAuth();
     const [showCorrigendumModal, setShowCorrigendumModal] = useState(false);
     const [selectedContent, setSelectedContent] = useState({
         id: null,
@@ -393,6 +395,7 @@ const Policy = () => {
                         </h2>
                     </div>
 
+                    {isContentManager &&
                     <button
                         onClick={() => {
                             setEditId(null);
@@ -413,6 +416,7 @@ const Policy = () => {
                     >
                         + Add Policy
                     </button>
+                    }
                 </div>
 
                 {/* SEARCH */}

@@ -427,7 +427,7 @@ const HeroBannerAdmin = ({ banner, onClose, onUpdated }) => {
 
                         {/* LANGUAGE */}
 
-                        <div>
+                        {/* <div>
                             <label className={labelClass}>
                                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
                                     <FiGlobe size={15} />
@@ -450,7 +450,7 @@ const HeroBannerAdmin = ({ banner, onClose, onUpdated }) => {
                                 <option value="en">English</option>
                             </select>
                             {errors.lang && <span className="text-sm text-red-400">{errors.lang}</span>}
-                        </div>
+                        </div> */}
 
                         {/* SUBTITLE */}
 

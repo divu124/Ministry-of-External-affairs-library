@@ -12,6 +12,7 @@ import {
   FiLayers
 } from "react-icons/fi";
 import MenuForm from "./MenuForm";
+import { useAuth } from "../../context/authContext";
 
 const Menu = () => {
   const [menus, setMenus] = useState([]);
@@ -27,6 +28,8 @@ const Menu = () => {
   const [pageSize, setPageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
+
+  const { isContentManager, isAdmin } = useAuth();
 
   const [formData, setFormData] = useState({
     id: null,
@@ -251,7 +254,7 @@ const Menu = () => {
         </div>
       )}
 
-      {showModal && <MenuForm menu={formData} onClose={closeModal} parentMenus={parentMenus}/>}
+      {showModal && <MenuForm menu={formData} onClose={closeModal} parentMenus={parentMenus} />}
 
       <div className="contact-panel contact-enter overflow-hidden">
         <div className="contact-header flex items-center justify-between gap-3 px-5 py-6 md:px-6">
@@ -260,7 +263,14 @@ const Menu = () => {
             <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">Menu List</h2>
             <p className="mt-1.5 text-xs text-blue-100/80">Manage your website navigation and menu hierarchy</p>
           </div>
-          <button type="button" onClick={openAddModal} className="contact-btn relative z-10 flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg md:text-sm"><FiPlus size={17} />Add Menu</button>
+
+
+          {isContentManager &&
+            <button type="button" onClick={openAddModal} className="contact-btn relative z-10 flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg md:text-sm"><FiPlus size={17} />Add Menu</button>
+          }
+
+
+
         </div>
 
         <div className="p-4 md:p-5">

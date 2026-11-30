@@ -10,6 +10,7 @@ import { toast } from "react-toastify";
 import RESTClient from "../../services/RESTClient";
 import { ImageRenderer } from "../../utils/ImageRenderer";
 import LogoForm from "./LogoForm";
+import { useAuth } from "../../context/authContext";
 
 const Logo = () => {
 
@@ -17,6 +18,16 @@ const Logo = () => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
+    const{isContentManager, isAdmin} = useAuth();
+
+
+
+
+
+
+
+
+
     const [logo, setLogo] = useState({
         id: null,
         title: "",
@@ -203,13 +214,15 @@ const Logo = () => {
                         </p>
                     </div>
 
+                    {isContentManager && 
                     <button
                         onClick={handleAddNew}
                         className="logo-btn relative z-10 flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-[#17365d] transition-all bg-white shadow-lg rounded-xl hover:bg-blue-50"
                     >
                         <FaPlus />
                         Add Logo
-                    </button>
+                    </button> 
+                    }
 
                 </div>
 

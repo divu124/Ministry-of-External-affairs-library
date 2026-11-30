@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
 import WhoIsWhoForm from "./WhoIsWhoForm";
+import { useAuth } from "../../context/authContext";
 
 const Who = () => {
     const [deleteId, setDeleteId] = useState(null);
@@ -12,6 +13,7 @@ const Who = () => {
     const [search, setSearch] = useState("");
     const [departmentSearch, setDepartmentSearch] = useState("");
     const [designationSearch, setDesignationSearch] = useState("");
+    const{isContentManager, isAdmin} = useAuth();
 
     const [showModal, setShowModal] = useState(false);
     // PAGINATION
@@ -172,7 +174,8 @@ const Who = () => {
                         </h2>
                     </div>
 
-                    <button
+                    {isContentManager && 
+                        <button
                         onClick={() => {
                             setShowModal(true);
                             setFormData({
@@ -188,6 +191,7 @@ const Who = () => {
                     >
                         + Add Member
                     </button>
+                    }
                 </div>
 
                 {/* FILTER */}

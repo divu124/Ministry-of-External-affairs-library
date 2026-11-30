@@ -19,6 +19,7 @@ import {
 import RESTClient from "../../services/RESTClient";
 import { toast } from "react-toastify";
 import NewsForm from "./NewsForm";
+import { useAuth } from "../../context/authContext";
 
 const News = () => {
     const [newsList, setNewsList] = useState([]);
@@ -35,6 +36,8 @@ const News = () => {
     const [viewData, setViewData] = useState(null);
 
     const [loading, setLoading] = useState(false);
+
+    const{isContentManager, isAdmin} = useAuth();
 
 
     // PAGINATION
@@ -320,6 +323,7 @@ const News = () => {
                             </p>
                         </div>
 
+                        {isContentManager &&
                         <button
                             onClick={handleAddNew}
                             className="hero-btn relative z-10 flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg md:text-sm"
@@ -327,6 +331,7 @@ const News = () => {
                             <FiPlus size={17} />
                             Add News
                         </button>
+                        }
                     </div>
 
                     <div className="p-4 md:p-5">

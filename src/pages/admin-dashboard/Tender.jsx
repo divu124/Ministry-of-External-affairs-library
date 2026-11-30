@@ -21,8 +21,9 @@ import { toast } from "react-toastify";
 import { pageStatusList } from "../../utils/constants";
 import { useFormik } from "formik";
 import TenderForm from "./TenderForm";
-
+import { useAuth } from "../../context/authContext";
 const Tender = () => {
+    const { isContentManager, isAdmin } = useAuth();
     const [deleteId, setDeleteId] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showModal, setShowModal] = useState(false);
@@ -342,6 +343,7 @@ const Tender = () => {
                         </p>
                     </div>
 
+                    {isContentManager &&
                     <button
                         onClick={() => {
                             setSelectedContent({
@@ -362,7 +364,7 @@ const Tender = () => {
                     >
                         <FiPlus size={17} />
                         Add Tender
-                    </button>
+                    </button>}
                 </div>
 
                 <div className="p-4 md:p-5">

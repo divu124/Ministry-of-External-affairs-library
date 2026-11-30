@@ -15,6 +15,7 @@ import { toast } from "react-toastify";
 import RESTClient from "../../services/RESTClient";
 import { ImageRenderer } from "../../utils/ImageRenderer";
 import HeroBannerAdmin from "./HeroBannerAdmin";
+import { useAuth } from "../../context/authContext";
 
 const HeroBanner = () => {
     const [slides, setSlides] = useState([]);
@@ -24,6 +25,7 @@ const HeroBanner = () => {
     const [showViewModal, setShowViewModal] = useState(false);
     const [viewData, setViewData] = useState(null);
     const [isFormOpen, setIsFormOpen] = useState(false);
+    const { isContentManager, isAdmin } = useAuth();
 
     const [banner, setBanner] = useState({
         id: "",
@@ -265,13 +267,15 @@ const HeroBanner = () => {
                             </p>
                         </div>
 
-                        <button
-                            onClick={handleAdd}
-                            className="hero-btn relative z-10 flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg md:text-sm"
-                        >
-                            <FiPlus size={17} />
-                            Add Hero Banner
-                        </button>
+                        {isContentManager &&
+                            <button
+                                onClick={handleAdd}
+                                className="hero-btn relative z-10 flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg md:text-sm"
+                            >
+                                <FiPlus size={17} />
+                                Add Hero Banner
+                            </button>
+                        }
                     </div>
 
                     <div className="p-4 md:p-5">
@@ -437,7 +441,7 @@ const HeroBanner = () => {
 
             {/* ADD / EDIT FORM MODAL */}
 
-            {isFormOpen && (<HeroBannerAdmin banner={banner} onClose={handleCloseForm} onUpdated={null}/>)}
+            {isFormOpen && (<HeroBannerAdmin banner={banner} onClose={handleCloseForm} onUpdated={null} />)}
 
             {/* VIEW MODAL */}
 

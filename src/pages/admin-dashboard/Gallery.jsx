@@ -13,6 +13,7 @@ import { ImageRenderer } from "../../utils/ImageRenderer";
 import { pageStatusList } from "../../utils/constants";
 import { useFormik } from "formik";
 import GalleryForm from "./GalleryForm";
+import { useAuth } from "../../context/authContext";
 
 const BASE_URL = config.API_BASE_URL.replace(/\/api$/, "/");
 
@@ -38,6 +39,7 @@ const Gallery = () => {
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [deleteId, setDeleteId] = useState(null);
+    const { isContentManager, isAdmin } = useAuth();
     const [gallary, setGallery] = useState({
         id: null,
         title: "",
@@ -263,13 +265,15 @@ const Gallery = () => {
                             </p>
                         </div>
 
-                        <button
-                            onClick={handleAddNew}
-                            className="gallery-btn relative z-10 flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg md:text-sm"
-                        >
-                            <FaPlus />
-                            Add Gallery
-                        </button>
+                        {isContentManager && (
+                            <button
+                                onClick={handleAddNew}
+                                className="gallery-btn relative z-10 flex shrink-0 items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-bold text-[#17365d] shadow-lg md:text-sm"
+                            >
+                                <FaPlus />
+                                Add Gallery
+                            </button>
+                        )}
                     </div>
 
                     {/* GALLERY CONTENT */}

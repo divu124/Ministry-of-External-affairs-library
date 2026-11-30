@@ -20,8 +20,10 @@ import {
 
 import adminAPI from "../../api/AdminAPI";
 import { toast } from "react-toastify";
+import { useAuth } from "../../context/authContext";
 
 const Contact = () => {
+    const { isContentManager, isAdmin } = useAuth();
     const [contacts, setContacts] = useState([]);
 
     const [formData, setFormData] = useState({
@@ -334,6 +336,7 @@ const Contact = () => {
                         </p>
                     </div>
 
+                    {isContentManager &&
                     <button
                         onClick={() => {
                             resetForm();
@@ -344,6 +347,7 @@ const Contact = () => {
                         <FiPlus size={17} />
                         Add Contact
                     </button>
+                    }
                 </div>
 
                 {/* CONTENT */}

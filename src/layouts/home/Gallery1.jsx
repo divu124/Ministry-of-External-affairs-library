@@ -413,7 +413,7 @@ function Gallery1({
         {!loading && (
           <div className="mt-4 flex justify-end">
             <a
-              href="/gallery"
+              href=""
               className="group inline-flex items-center gap-2 text-sm font-bold transition-all duration-200 hover:gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
               style={{
                 color: contrastMode ? "#FFFF00" : primary,

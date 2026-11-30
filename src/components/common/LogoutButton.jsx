@@ -1,8 +1,6 @@
 import { LogOut } from "lucide-react";
-import { toast } from "react-toastify";
 import { useAuth } from "../../context/authContext";
 
-// Static build: there is no session to end.
 
 const LogoutButton = () => {
   const { logout } = useAuth();

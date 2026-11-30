@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Card from "../../components/common/Card";
 import adminAPI from "../../api/AdminAPI";
+import RESTClient from "../../services/RESTClient";
 
 const CmsOverview = () => {
     const navigate = useNavigate();
@@ -36,14 +37,14 @@ const CmsOverview = () => {
         try {
             setLoading(true);
             setError(null);
-            const res = await adminAPI.getOverviewStats();
+            const res = await RESTClient.get("/cms/admin/audits");
             if (isMounted) {
                 setOverview({
                     livePages: res?.livePages ?? 0,
                     pendingDrafts: res?.pendingDrafts ?? 0,
                     activeSchemes: res?.activeSchemes ?? 0,
                     mediaFiles: res?.mediaFiles ?? 0,
-                    recentActivities: res?.recentActivities ?? [],
+                    recentActivities: res?.data ?? [],
                 });
             }
         } catch (err) {
@@ -80,7 +81,7 @@ const CmsOverview = () => {
             )}
 
             {/* STATS CARDS */}
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {/* <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <Card
                     title="LIVE PAGES"
                     value={loading ? "..." : overview.livePages}
@@ -109,7 +110,7 @@ const CmsOverview = () => {
                     icon={<Image className="w-5 h-5 text-white" />}
                     gradient="bg-gradient-to-br from-purple-500 to-purple-600 shadow-md shadow-purple-500/10"
                 />
-            </div>
+            </div> */}
 
             {/* QUICK ACTIONS & INTERACTIVE CARDS */}
             <div className="space-y-3">
@@ -238,13 +239,13 @@ const CmsOverview = () => {
                                 currentData.map((row, i) => (
                                     <tr key={i} className="hover:bg-[#fcfcff] transition-colors duration-150">
                                         <td className="p-4 pl-6 font-bold text-gray-800">{row.section}</td>
-                                        <td className="p-4 text-gray-600 leading-relaxed font-normal">{row.change}</td>
+                                        <td className="p-4 text-gray-600 leading-relaxed font-normal">{row.descriptions}</td>
                                         <td className="p-4">
                                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-gray-700 bg-gray-100 rounded-lg border border-gray-200">
-                                                {row.by}
+                                                {row.executedBy}
                                             </span>
                                         </td>
-                                        <td className="p-4 text-gray-400 text-xs font-medium">{row.when}</td>
+                                        <td className="p-4 text-gray-400 text-xs font-medium">{row.executedOn}</td>
                                         <td className="p-4 text-center">
                                             <span
                                                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-full border ${
@@ -255,21 +256,21 @@ const CmsOverview = () => {
                                                             : "bg-gray-50 text-gray-600 border-gray-200"
                                                 }`}
                                             >
-                                                <span className={`w-1.5 h-1.5 rounded-full ${row.status === "Published" ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
+                                                <span className={`w-1.5 h-1.5 rounded-full ${row.status === "SUCCESS" ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
                                                 {row.status}
                                             </span>
                                         </td>
                                         <td className="p-4 text-center pr-6">
                                             <button
-                                                onClick={() => navigate("/admin-dashboard/news")}
+                                                onClick={() => navigate("/admin-dashboard/"+row.pageUrl)}
                                                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl border transition-all duration-200 ${
-                                                    row.status === "Pending"
+                                                    row.action === "UPDATE"
                                                         ? "text-orange-600 border-orange-200 bg-orange-50/60 hover:bg-orange-500 hover:text-white hover:border-orange-500 active:scale-95"
                                                         : "text-gray-600 border-gray-200 bg-gray-50 hover:bg-gray-100 hover:text-black active:scale-95"
                                                 }`}
                                             >
                                                 <Eye className="w-3.5 h-3.5" />
-                                                {row.status === "Pending" ? "Review" : "Open"}
+                                                {row.action === "UPDATE" ? "Review" : "Open"}
                                             </button>
                                         </td>
                                     </tr>

@@ -87,11 +87,7 @@ const HeroBannerAdmin = ({ banner, onClose, onUpdated }) => {
         try {
             setSaving(true);
 
-            const response = await RESTClient.patch(`/cms/admin/banner/${banner.id}/status`,
-                {
-                    pageStatus: pageStatus,
-                }
-            );
+            const response = await RESTClient.patch(`/cms/admin/banner/change-status?bannerId=${banner.id}&status=${pageStatus}`);
 
             toast.success(response.data);
 

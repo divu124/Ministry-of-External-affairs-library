@@ -6,6 +6,7 @@ import { ImageRenderer } from '../../utils/ImageRenderer';
 import { pageStatusList, pageStatusOptions, statusClass } from '../../utils/constants';
 import { FiCheckCircle, FiClock } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useAuth } from '../../context/authContext';
 
 const LogoForm = ({ logo, onClose }) => {
     const [pageStatus, setPageStatus] = useState(null);
@@ -38,8 +39,8 @@ const LogoForm = ({ logo, onClose }) => {
                 })
         }
     })
-    const isContentManager = true;
-    const isAdmin = !isContentManager;
+
+    const { isContentManager, isAdmin} = useAuth();
 
     const handleUpdate = async (logoId, pageStatus) => {
         await RESTClient.patch(`/cms/admin/logo/change-status?logoId=${logoId}&status=${pageStatus}`)

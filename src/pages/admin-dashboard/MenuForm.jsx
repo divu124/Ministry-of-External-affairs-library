@@ -4,6 +4,7 @@ import { FiArrowUpRight, FiCheckCircle, FiClock, FiGlobe, FiLayers, FiLink, FiMe
 import { toast } from 'react-toastify';
 import RESTClient from '../../services/RESTClient';
 import { pageStatusList, pageStatusOptions, statusClass } from '../../utils/constants';
+import { useAuth } from '../../context/authContext';
 
 const MenuForm = ({ menu, onClose, parentMenus }) => {
 
@@ -65,8 +66,7 @@ const MenuForm = ({ menu, onClose, parentMenus }) => {
         }
     };
 
-    const isContentManager = false;
-    const isAdmin = !isContentManager;
+    const { isContentManager, isAdmin} = useAuth();
 
     const inputClass =
         "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-700 outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-blue-300 hover:bg-white focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10";

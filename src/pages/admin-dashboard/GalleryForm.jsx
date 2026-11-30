@@ -5,6 +5,7 @@ import { useFormik } from 'formik';
 import { FaEdit, FaPlus } from 'react-icons/fa';
 import { pageStatusList, pageStatusOptions, statusClass } from '../../utils/constants';
 import { FiCheckCircle, FiClock } from 'react-icons/fi';
+import { useAuth } from '../../context/authContext';
 
 const GalleryForm = ({ gallary, onClose, existingSchemes }) => {
 
@@ -92,8 +93,7 @@ const GalleryForm = ({ gallary, onClose, existingSchemes }) => {
             })
         }
 
-    const isContentManager = false;
-    const isAdmin = !isContentManager;
+    const { isContentManager, isAdmin} = useAuth();
 
     const inputClass =
         "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-700 outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-blue-300 hover:bg-white focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10";

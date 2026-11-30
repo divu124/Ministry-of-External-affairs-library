@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { pageStatusList, pageStatusOptions, statusClass } from '../../utils/constants';
 import { useFormik } from 'formik';
 import { FiCalendar, FiCheckCircle, FiClock } from 'react-icons/fi';
+import { useAuth } from '../../context/authContext';
 
 const WhoIsWhoForm = ({ who, onClose }) => {
     const [pageStatus, setPageStatus] = useState(null);
@@ -43,8 +44,8 @@ const WhoIsWhoForm = ({ who, onClose }) => {
                 console.error("ERROR: ", error.response.data);
             })
     }
-    const isContentManager = false;
-    const isAdmin = !isContentManager;
+
+    const { isContentManager, isAdmin} = useAuth();
 
     const labelClass =
         "mb-2.5 flex items-center gap-2 text-[13px] font-bold tracking-wide text-slate-700";

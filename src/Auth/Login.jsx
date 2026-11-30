@@ -1,4 +1,5 @@
 
+import { useFormik } from "formik";
 import { useState } from "react";
 import {
   FiMail,
@@ -9,30 +10,38 @@ import {
   FiBookOpen,
   FiShield,
 } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
+import RESTClient from "../services/RESTClient";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    email: "",
+    username: "",
     password: "",
-    remember: false,
+    captcha: "",
+    hiddenCaptcha:""
   });
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("Login Data:", formData);
-
-    // Connect your existing login API here
-  };
+  const {values, handleChange, handleBlur, handleReset, handleSubmit, errors, setErrors} = useFormik({
+    initialValues: formData,
+    validationSchema: null,
+    enableReinitialize: true,
+    onSubmit: async (value) =>{
+      console.log(value);
+      await RESTClient.post("/auth/login",value)
+      .then(response=>{
+        console.log("response: ",response.data);
+        navigate("/admin-dashboard");
+      })
+      .catch(error=>{
+        if (error.response.status === 400) {
+            setErrors(error.response.data);
+        }
+        console.error("ERROR: ", error.response);
+      })
+    }
+  })
 
   return (
     <div className="flex min-h-[560px] items-center justify-center bg-[#F0F5FC] p-3 sm:p-6">
@@ -139,18 +148,18 @@ const Login = () => {
               {/* Email */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-[#203B60]">
-                  Email Address
+                  Username
                 </label>
 
                 <div className="group relative">
                   <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-blue-600" />
 
                   <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
+                    type="text"
+                    name="username"
+                    value={values.username}
                     onChange={handleChange}
-                    placeholder="Enter your email address"
+                    placeholder="Enter your username"
                     required
                     className="h-12 w-full rounded-xl border border-slate-200 bg-[#F8FAFD] pl-12 pr-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 hover:border-blue-200 focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10"
                   />
@@ -169,7 +178,7 @@ const Login = () => {
                   <input
                     type={showPassword ? "text" : "password"}
                     name="password"
-                    value={formData.password}
+                    value={values.password}
                     onChange={handleChange}
                     placeholder="Enter your password"
                     required
@@ -193,7 +202,6 @@ const Login = () => {
                   <input
                     type="checkbox"
                     name="remember"
-                    checked={formData.remember}
                     onChange={handleChange}
                     className="h-4 w-4 cursor-pointer accent-blue-700"
                   />

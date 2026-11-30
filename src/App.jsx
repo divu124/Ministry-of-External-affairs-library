@@ -28,6 +28,7 @@ import HomeLayout from "./layouts/home/HomeLayout";
 import About1 from "./layouts/home/About1";
 import Logo from "./pages/admin-dashboard/Logo";
 import Login from "./Auth/Login";
+import { AuthProvider } from "./context/authContext";
 
 const App = () => (
   <Routes>
@@ -40,7 +41,11 @@ const App = () => (
     </Route>
 
     {/* Admin Dashboard */}
-    <Route path="/admin-dashboard" element={<AdminDashboardLayout />}>
+    <Route path="/admin-dashboard" element={
+      <AuthProvider>
+        <AdminDashboardLayout />
+      </AuthProvider>
+    }>
       <Route index element={<Navigate to="cmsoverview" replace />} />
 
       {/* CMS — Website */}

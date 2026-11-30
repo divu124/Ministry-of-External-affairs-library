@@ -4,13 +4,13 @@ import { pageStatusList, pageStatusOptions, statusClass } from '../../utils/cons
 import { useFormik } from 'formik';
 import RESTClient from '../../services/RESTClient';
 import { toast } from 'react-toastify';
+import { useAuth } from '../../context/authContext';
 
 const NewsForm = ({ news, onClose, onUpdate }) => {
 
     const [saving, setSaving] = useState(false);
     const [pageStatus, setPageStatus] = useState(false);
-    const isContentManager = false;
-    const isAdmin = !isContentManager;
+    const { isContentManager, isAdmin} = useAuth();
 
     const { values, handleChange, handleBlur, handleReset, handleSubmit, errors, touched, setErrors, setFieldValue } = useFormik({
         initialValues: news,

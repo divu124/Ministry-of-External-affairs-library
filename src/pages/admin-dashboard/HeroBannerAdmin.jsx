@@ -18,18 +18,14 @@ import { toast } from "react-toastify";
 import RESTClient from "../../services/RESTClient";
 import { ImageRenderer } from "../../utils/ImageRenderer";
 import { useFormik } from "formik";
-import { pageStatusList } from "../../utils/constants";
-
-const STATUS_OPTIONS = [
-    { value: "PUBLISHED", label: "Published" },
-    { value: "DRAFT", label: "Return to Draft" },
-];
+import { pageStatusList, pageStatusOptions } from "../../utils/constants";
+import { useAuth } from "../../context/authContext";
 
 const HeroBannerAdmin = ({ banner, onClose, onUpdated }) => {
 
-    const [pageStatus, setPageStatus] = useState("PENDING_APPROVAL");
+    const [pageStatus, setPageStatus] = useState(null);
     const [saving, setSaving] = useState(false);
-    const isAdmin = false;
+    const { isContentManager, isAdmin} = useAuth();
     const inputClass =
         "w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-700 outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-blue-300 hover:bg-white focus:border-[#244b7b] focus:bg-white focus:ring-4 focus:ring-blue-900/10";
 
@@ -322,7 +318,7 @@ const HeroBannerAdmin = ({ banner, onClose, onUpdated }) => {
                                     Pending Approval
                                 </option>
 
-                                {STATUS_OPTIONS.map((status) => (
+                                {pageStatusOptions.map((status) => (
                                     <option
                                         key={status.value}
                                         value={status.value}
@@ -373,7 +369,7 @@ const HeroBannerAdmin = ({ banner, onClose, onUpdated }) => {
                     </div>
                 </div>
             }
-            {!isAdmin &&
+            {isContentManager &&
                 <div
                     className="hero-panel hero-modal w-full max-w-2xl overflow-hidden"
                     onClick={(e) => e.stopPropagation()}

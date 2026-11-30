@@ -4,6 +4,7 @@ import RESTClient from '../../services/RESTClient';
 import { useFormik } from 'formik';
 import { pageStatusList, pageStatusOptions, statusClass } from '../../utils/constants';
 import { FiCheckCircle, FiClock } from 'react-icons/fi';
+import { useAuth } from '../../context/authContext';
 
 const TenderForm = ({ tender, onClose, contentType }) => {
     const [pageStatus, setPageStatus] = useState(null);
@@ -53,8 +54,8 @@ const TenderForm = ({ tender, onClose, contentType }) => {
                 console.error("ERROR: ", error.response.data);
             })
     }
-    const isContentManager = false;
-    const isAdmin = !isContentManager;
+
+    const { isContentManager, isAdmin} = useAuth();
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-black/50 backdrop-blur-sm">

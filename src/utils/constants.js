@@ -1,15 +1,15 @@
 export const pageStatusList = [
     { key: "", value: "--select--" },
-    { key: "DRAFT", value: "DRAFT" },
-    { key: "APPROVAL", value: "APPROVAL" }
+    { key: "DRAFT", value: "Draft" },
+    { key: "APPROVAL", value: "Approval" }
 ]
 
 export const statusClass = (status) => {
     switch (status) {
-        case "PUBLISHED":
+        case "PUBLISH":
             return "bg-emerald-100 text-emerald-700";
 
-        case "PENDING_APPROVAL":
+        case "APPROVAL":
             return "bg-amber-100 text-amber-700";
 
         case "DRAFT":
@@ -22,6 +22,6 @@ export const statusClass = (status) => {
 
 export const pageStatusOptions = [
     { value: "", label: "--select--" },
-    { value: "DRAFT", label: "DRAFT" },
-    { value: "PUBLISH", label: "PUBLISH" },
+    { value: "DRAFT", label: "Return to Draft" },
+    { value: "PUBLISH", label: "Published" },
 ];

@@ -256,7 +256,7 @@ const GalleryForm = ({ gallary, onClose, existingSchemes }) => {
                                     className={`${inputClass} cursor-pointer`}
                                 >
                                     {pageStatusList.map((status) => (
-                                        <option key={status.key} value={status.value}>
+                                        <option key={status.key} value={status.key}>
                                             {status.value}
                                         </option>
                                     ))}

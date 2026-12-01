@@ -5,6 +5,7 @@ import {
     FaEdit,
     FaTrash,
     FaPlus,
+    FaGlobe,
 } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { config } from "../../constants";
@@ -46,11 +47,11 @@ const Gallery = () => {
         description: "",
         scheme: "",
         contentType: "IMAGE",
-        pageStatus: "LIVE",
+        pageStatus: "DRAFT",
         imageUrl: "",
     })
 
-    const handleClose = () =>{
+    const handleClose = () => {
         setGallery({
             id: null,
             title: "",
@@ -84,7 +85,7 @@ const Gallery = () => {
             description: "",
             scheme: defaultScheme,
             contentType: "IMAGE",
-            pageStatus: "LIVE",
+            pageStatus: "DRAFT",
             imageUrl: "",
         });
     };
@@ -381,14 +382,16 @@ const Gallery = () => {
                                                 {/* CONTENT */}
 
                                                 <div className="flex flex-1 flex-col p-4">
-                                                    <h5 className="line-clamp-1 text-[15px] font-bold text-slate-800">
-                                                        {item.title}
-                                                    </h5>
+                                                    <div className="flex items-center justify-between gap-3">
+                                                        <h5 className="min-w-0 flex-1 line-clamp-1 text-[15px] font-bold text-slate-800">
+                                                            {item.title}
+                                                        </h5>
 
-                                                    <p className="mt-2 min-h-[40px] line-clamp-2 text-[13px] leading-5 text-slate-500">
-                                                        {item.description || "No description available"}
-                                                    </p>
-
+                                                        <span className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2.5 py-1 text-[11px] font-semibold uppercase text-blue-700">
+                                                            <FaGlobe className="text-[12px]" />
+                                                            {item.lang || item.language}
+                                                        </span>
+                                                    </div>
                                                     <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3">
                                                         <span className="text-[11px] font-medium text-slate-400">
                                                             Gallery Actions
@@ -444,7 +447,7 @@ const Gallery = () => {
 
             {/* ADD / EDIT MODAL */}
 
-            {showModal &&  <GalleryForm gallary={gallary} onClose={handleClose} existingSchemes={existingSchemes}/>}
+            {showModal && <GalleryForm gallary={gallary} onClose={handleClose} existingSchemes={existingSchemes} />}
 
             {/* DELETE MODAL */}
 

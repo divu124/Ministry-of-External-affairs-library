@@ -12,6 +12,7 @@ import RESTClient from "../../services/RESTClient";
 import ReadingRoom from "./Readingroom";
 import SocialMedia from "./SocialMedia";
 import OnlineResources from "./OnlineResources";
+import NewsAnnouncementTicker from "./NewsAnnouncementTicker";
 
 const HeaderComponent = Header1;
 const FooterComponent = Footer1;
@@ -62,10 +63,17 @@ function HomeLayout() {
     return savedFontScale ? Number(savedFontScale) : 1;
   });
   const [logo, setLogo] = useState([]);
+  const [news, setNews] = useState([]);
 
   const fetchLogos = async () => {
     await RESTClient.get("cms/public/logo-list?lang=" + language)
       .then(response => setLogo(response.data))
+      .catch(error => console.log("ERROR: ", error));
+  }
+
+  const fetchNews = async () => {
+    await RESTClient.get("cms/public/news?lang=" + language)
+      .then(response => setNews(response.data))
       .catch(error => console.log("ERROR: ", error));
   }
 
@@ -195,6 +203,7 @@ function HomeLayout() {
 
   useEffect(() => {
     fetchLogos();
+    fetchNews();
   }, [language])
 
   // INNER PAGE
@@ -328,6 +337,7 @@ function HomeLayout() {
         onLanguageChange={setLanguage}
         banners={[]}
       />
+      <NewsAnnouncementTicker items={news}/>
       <About1
         theme={theme}
         innerPages={innerPages}

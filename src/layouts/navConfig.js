@@ -17,7 +17,7 @@ export const menuSections = [
       { label: "Announcements", icon: FileText, path: "/admin-dashboard/news" },
       { label: "Gallery", icon: Image, path: "/admin-dashboard/gallery" },
       { label: "Logo", icon: Image, path: "/admin-dashboard/logo" },
-      { label: "Contact Us", icon: Phone, path: "/admin-dashboard/contact" },
+      // { label: "Contact Us", icon: Phone, path: "/admin-dashboard/contact" },
       { label: "Tender", icon: Image, path: "/admin-dashboard/tender" },
       { label: "Policy", icon: Image, path: "/admin-dashboard/policy" },
       { label: "Who's Who", icon: Users, path: "/admin-dashboard/who" },
